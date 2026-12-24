@@ -20,7 +20,7 @@ export const DEFAULT_QUOTES: Quote[] = [
   quote({
     id: 'richard',
     text: 'We love working with Idyll. We send the footage over and it comes back ready to run.',
-    show: false,
+    show: true,
     name: 'Richard',
     role: 'Launchpoint',
     logo: '/launchpoint-logo.png',
@@ -29,7 +29,7 @@ export const DEFAULT_QUOTES: Quote[] = [
   quote({
     id: 'bryce-and-brandy',
     text: 'Idyll takes care of the edit so we can focus on creating. We love working with them.',
-    show: false,
+    show: true,
     name: 'Bryce and Brandy',
     role: 'UGC creators',
     photo: '/bryce-brandy.jpg',
@@ -41,7 +41,7 @@ export const DEFAULT_QUOTES: Quote[] = [
   quote({
     id: 'everygen',
     text: "Harsh has been great to work with. He's easy to communicate with, understands the style we're looking for, and always puts effort into getting the edits right. Really appreciate having him on the team.",
-    show: false,
+    show: true,
     name: 'Everygen.ai',
     url: 'https://everygen.ai',
     logo: '/everygen-logo.png',
