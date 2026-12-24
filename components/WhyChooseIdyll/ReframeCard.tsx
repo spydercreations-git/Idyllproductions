@@ -1,10 +1,14 @@
 import React, { useEffect, useRef } from 'react';
+import { DemoCursor, centreOf, cursorAt, drawCursor } from './DemoCursor';
 
 const STATES = [
-  { c: 'f-yt', w: 240, h: 135, r: '16:9' },
-  { c: 'f-tt', w: 80, h: 142, r: '9:16' },
-  { c: 'f-ig', w: 114, h: 142, r: '4:5' }
+  { c: 'f-yt', w: 356, h: 200, r: '16:9' },
+  { c: 'f-tt', w: 112, h: 200, r: '9:16' },
+  { c: 'f-ig', w: 160, h: 200, r: '4:5' }
 ];
+
+// reframe-demo.mp4 holds three people back to back, one per platform, each this long
+const CLIP = 58 / 24;
 
 const TABS = ['YouTube', 'TikTok', 'Instagram'];
 
@@ -16,6 +20,11 @@ export const ReframeCard = React.forwardRef<HTMLDivElement, ReframeCardProps>(
   ({ isVisibleOnScroll = true }, forwardedRef) => {
     const cardRef = useRef<HTMLDivElement>(null);
     const frameRef = useRef<HTMLDivElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const vizRef = useRef<HTMLDivElement>(null);
+    const cursorRef = useRef<HTMLDivElement>(null);
+    const heartRef = useRef<SVGSVGElement>(null);
+    const barRef = useRef<HTMLElement>(null);
     const ratioRef = useRef<HTMLSpanElement>(null);
     const tabRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -36,7 +45,29 @@ export const ReframeCard = React.forwardRef<HTMLDivElement, ReframeCardProps>(
     let rfIdx = -1;
 
     const renderFrame = (t: number) => {
-      const i = Math.floor(t / 2400) % 3;
+      const i = Math.min(2, Math.floor(t / CLIP));
+      if (i === 0 && barRef.current) {
+        barRef.current.style.transform = `scaleX(${Math.min(1, t / CLIP)})`;
+      }
+
+      // Every platform change is the cursor clicking that tab
+      const ms = t * 1000;
+      const clip = CLIP * 1000;
+      const tab = (j: number) => {
+        const c = centreOf(tabRefs.current[j], vizRef.current);
+        return { x: c.x + 8, y: c.y + 3 };
+      };
+      const likeAt = clip + 1350;
+      const stops = [
+        { t: 0, ...tab(0), click: true },
+        { t: clip, ...tab(1), click: true },
+        { t: likeAt, ...centreOf(heartRef.current, vizRef.current), click: true },
+        { t: clip * 2, ...tab(2), click: true },
+        { t: clip * 3, ...tab(0), click: true }
+      ];
+      drawCursor(cursorRef.current, ms, cursorAt(ms, stops, 650), stops);
+      heartRef.current?.classList.toggle('liked', ms >= likeAt && ms < clip * 2);
+
       if (i === rfIdx) return;
       rfIdx = i;
       const s = STATES[i];
@@ -66,16 +97,16 @@ export const ReframeCard = React.forwardRef<HTMLDivElement, ReframeCardProps>(
 
     let isIntersecting = false;
     let rafId: number;
-    let last = performance.now();
-    let currentT = 0;
-    const LOOP = 7200;
 
     const observer = new IntersectionObserver(
       entries => {
         entries.forEach(entry => {
           isIntersecting = entry.isIntersecting;
-          if (isIntersecting) {
-            last = performance.now();
+          const video = videoRef.current;
+          if (video) {
+            video.muted = true;
+            if (isIntersecting) video.play().catch(() => {});
+            else video.pause();
           }
         });
       },
@@ -88,13 +119,9 @@ export const ReframeCard = React.forwardRef<HTMLDivElement, ReframeCardProps>(
 
     renderFrame(0);
 
-    const tick = (now: number) => {
-      if (isIntersecting) {
-        const dt = Math.min(64, now - last);
-        currentT = (currentT + dt) % LOOP;
-        renderFrame(currentT);
-      }
-      last = now;
+    // The video drives the card, so the frame changes exactly when the person changes
+    const tick = () => {
+      if (isIntersecting && videoRef.current) renderFrame(videoRef.current.currentTime);
       rafId = requestAnimationFrame(tick);
     };
 
@@ -118,51 +145,36 @@ export const ReframeCard = React.forwardRef<HTMLDivElement, ReframeCardProps>(
       }}
     >
       <div
-        className="relative rounded-3xl overflow-hidden group shadow-sm hover:shadow-2xl transition-all duration-500 p-[2px] cursor-pointer h-full"
-        style={{
-          background: 'rgba(255, 107, 52, 0.15)'
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.background = '#FF8156';
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.background = 'rgba(255, 107, 52, 0.15)';
-        }}
-      >
-        <div className="why-card-inner w-full h-full bg-white rounded-[22px] p-6 sm:p-8 flex flex-col justify-between">
+        className="h-full">
+        <div className="why-card-inner w-full h-full flex flex-col justify-between">
           {/* Animation View - Platform-Specific Edits Aspect Reframe */}
-          <div className="why-viz rf" aria-hidden="true">
+          <div ref={vizRef} className="why-viz rf" aria-hidden="true">
             <div className="rf-stage">
               <div ref={frameRef} className="frame f-yt">
-                <svg className="scene" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid slice">
-                  <rect className="s-bg" width="320" height="320" />
-                  <rect className="s-bg2" y="230" width="320" height="90" />
-                  <rect className="s-win" x="-40" y="60" width="96" height="120" rx="6" />
-                  <rect className="s-bg" x="4" y="60" width="4" height="120" />
-                  <rect className="s-bg" x="-40" y="118" width="96" height="4" />
-                  <rect className="s-acc" x="262" y="150" width="70" height="80" rx="8" opacity=".9" />
-                  <rect className="s-win" x="274" y="164" width="46" height="6" rx="3" opacity=".8" />
-                  <rect className="s-win" x="274" y="176" width="30" height="6" rx="3" opacity=".6" />
-                  <path className="s-body" d="M92 320 C92 236 128 214 160 214 C192 214 228 236 228 320 Z" />
-                  <rect className="s-skin" x="148" y="188" width="24" height="30" rx="8" />
-                  <circle className="s-skin" cx="160" cy="160" r="38" />
-                  <path className="s-body" d="M122 156 C120 118 200 112 198 156 C192 136 130 136 122 156 Z" />
-                </svg>
+                <video
+                  ref={videoRef}
+                  className="footage"
+                  src="/reframe-demo.mp4"
+                  poster="/reframe-demo.jpg"
+                  muted
+                  loop
+                  playsInline
+                  preload="none"
+                />
                 <span ref={ratioRef} className="ratio">
                   16:9
                 </span>
                 <div className="ov ov-yt">
                   <div className="bar">
-                    <i />
+                    <i ref={barRef} />
                   </div>
                 </div>
                 <div className="ov ov-tt">
                   <div className="icons">
-                    <i />
-                    <i />
-                    <i />
+                    <svg ref={heartRef} viewBox="0 0 24 24"><path d="M12 21s-8.5-5.3-8.5-11.3A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 8.5 2.7C20.5 15.7 12 21 12 21z" /></svg>
+                    <svg viewBox="0 0 24 24"><path d="M12 3C6.8 3 3 6.4 3 10.8c0 2.6 1.4 4.8 3.5 6.2L6 21l4.3-2.7c.6.1 1.1.1 1.7.1 5.2 0 9-3.3 9-7.6S17.2 3 12 3z" /></svg>
+                    <svg viewBox="0 0 24 24"><path d="M13.5 4v4.4C6.8 9 3.6 13.4 3 19c2.4-3.6 5.6-5.3 10.5-5.3V18L21 11z" /></svg>
                   </div>
-                  <div className="user" />
                 </div>
                 <div className="ov ov-ig">
                   <div className="dots">
@@ -170,9 +182,6 @@ export const ReframeCard = React.forwardRef<HTMLDivElement, ReframeCardProps>(
                     <i />
                     <i />
                   </div>
-                </div>
-                <div className="cap">
-                  Why most demos <b>lose viewers</b>
                 </div>
               </div>
             </div>
@@ -187,10 +196,11 @@ export const ReframeCard = React.forwardRef<HTMLDivElement, ReframeCardProps>(
                 </span>
               ))}
             </div>
+            <DemoCursor ref={cursorRef} />
           </div>
 
           <div>
-            <h3 className="font-sf-pro text-2xl sm:text-3xl font-bold text-slate-900 mb-3 tracking-tight">
+            <h3 className="font-sf-pro text-2xl sm:text-3xl font-semibold text-slate-900 mb-3 tracking-tight">
               Platform-Specific Edits
             </h3>
             <p className="font-sf-pro text-[17px] sm:text-lg text-slate-600 leading-relaxed font-normal">

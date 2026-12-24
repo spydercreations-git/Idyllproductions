@@ -49,7 +49,6 @@ const Chatbot: React.FC = () => {
     "What services do you offer?",
     "Tell me about your team",
     "How does your process work?",
-    "What are your prices?",
     "How can I contact you?"
   ];
 

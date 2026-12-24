@@ -11,24 +11,9 @@ const NotFoundPage: React.FC = () => {
         backgroundSize: '24px 24px',
       }}
     >
-      {/* Ambient warm orange background glow */}
-      <div
-        className="absolute w-[450px] sm:w-[600px] h-[450px] sm:h-[600px] rounded-full blur-3xl pointer-events-none opacity-25"
-        style={{
-          background: 'radial-gradient(circle, #FF8156 0%, transparent 70%)',
-          top: '25%',
-          left: '50%',
-          transform: 'translateX(-50%)',
-        }}
-      />
-
       <div className="max-w-2xl mx-auto text-center relative z-10">
         {/* Film / Cut Status Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FF8156]/10 border border-[#FF8156]/25 text-[#FF8156] text-xs font-bold uppercase tracking-widest mb-6 shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-[#FF8156] animate-ping" />
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF8156] -ml-2.5" />
-          <span>Cut 404 • Missing Scene</span>
-        </div>
+        <p className="font-inter text-sm sm:text-base font-medium text-slate-500 mb-4">Cut 404 • Missing Scene</p>
 
         {/* Big 404 Display with Styled Clapperboard Tag */}
         <div className="relative inline-block mb-6 select-none">
@@ -61,13 +46,13 @@ const NotFoundPage: React.FC = () => {
             <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
           </Link>
 
-          <a
-            href="/#our-work"
+          <Link
+            to="/work"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 font-semibold text-sm sm:text-base hover:bg-slate-50 transition-all duration-300 shadow-sm"
           >
             <Film className="w-4 h-4 text-slate-500" />
             <span>Explore Work</span>
-          </a>
+          </Link>
         </div>
 
         {/* Quick Recovery Links */}
@@ -76,23 +61,17 @@ const NotFoundPage: React.FC = () => {
             Or jump directly to
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <a
-              href="/#our-work"
+            <Link
+              to="/work"
               className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-xs font-medium text-slate-700 hover:text-slate-900 transition-colors"
             >
               Work Portfolio
-            </a>
+            </Link>
             <Link
               to="/services"
               className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-xs font-medium text-slate-700 hover:text-slate-900 transition-colors"
             >
               Services
-            </Link>
-            <Link
-              to="/pricing"
-              className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-xs font-medium text-slate-700 hover:text-slate-900 transition-colors"
-            >
-              Pricing
             </Link>
             <Link
               to="/category/ugc"

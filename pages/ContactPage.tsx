@@ -1,18 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Mail, Phone, MapPin, Send, Check, Sparkles, ArrowLeft, Instagram, Twitter, MessageCircle, MessageSquare } from 'lucide-react';
+import { sendForm } from '../utils/sendForm';
+import { BotTrap, SendError } from '../components/FormExtras';
 
 const ContactPage: React.FC = () => {
+  const location = useLocation();
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
-    email: '',
+    email: (location.state as { email?: string } | null)?.email || '',
     projectType: 'Short-form content',
-    message: ''
+    message: (location.state as { message?: string } | null)?.message || ''
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+  const [website, setWebsite] = useState(''); // bot trap
 
   // Scroll to top on submit
   useEffect(() => {
@@ -23,17 +28,21 @@ const ContactPage: React.FC = () => {
     }
   }, [isSubmitted]);
 
-  // Initialize Cal.com inline widget
+  // Calendar on the page itself. It needs its own namespace: sharing "quick-meet" with the
+  // popup makes a popup the visitor already closed open again here.
   useEffect(() => {
+    // The calendar is on this page, so the floating "Book a call" button isn't needed
+    document.body.classList.add('hide-cal-button');
     const cal = (window as any).Cal;
     if (cal) {
-      cal("init", "quick-meet", { origin: "https://app.cal.com" });
-      cal.ns["quick-meet"]("inline", {
-        elementOrSelector: "#my-cal-inline-quick-meet",
-        config: { "layout": "month_view", "useSlotsViewOnSmallScreen": "true" },
-        calLink: "harsh-pawar-vtrl47/quick-meet",
+      cal("init", "contact-inline", { origin: "https://app.cal.com" });
+      cal.ns["contact-inline"]("inline", {
+        elementOrSelector: "#my-cal-inline-contact",
+        config: { "layout": "month_view", "theme": "light", "useSlotsViewOnSmallScreen": "true" },
+        calLink: "harsh-pawar-2l7nmj/secret",
       });
-      cal.ns["quick-meet"]("ui", {
+      cal.ns["contact-inline"]("ui", {
+        "theme": "light",
         "cssVarsPerTheme": {
           "light": { "cal-brand": "#FF8156" },
           "dark": { "cal-brand": "#ffffff" }
@@ -42,152 +51,8 @@ const ContactPage: React.FC = () => {
         "layout": "month_view"
       });
     }
+    return () => document.body.classList.remove('hide-cal-button');
   }, []);
-
-  const sendEmails = async () => {
-    const formattedDate = new Date().toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: 'numeric' 
-    });
-    const contactLink = `${window.location.origin}/#contact-us`;
-
-    // Admin Email HTML Layout
-    const adminHtml = `
-      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
-        <h2 style="color: #FF8156; border-bottom: 2px solid #FF8156; padding-bottom: 10px;">New Contact Form Submission</h2>
-        <p>A new message has been submitted from the Contact page:</p>
-        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
-          <tr>
-            <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee; width: 40%;">First Name:</td>
-            <td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.firstName}</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Last Name:</td>
-            <td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.lastName}</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Email Address:</td>
-            <td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.email}</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Project Type:</td>
-            <td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.projectType}</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee; vertical-align: top;">Message:</td>
-            <td style="padding: 8px; border-bottom: 1px solid #eee; white-space: pre-wrap;">${formData.message}</td>
-          </tr>
-        </table>
-      </div>
-    `;
-
-    // Client Confirmation HTML Layout matching UGC client email layout perfectly
-    const clientHtml = `
-      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px 20px; background-color: #ffffff;">
-        <!-- Header -->
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-          <tr>
-            <td style="vertical-align: middle;">
-              <span style="font-size: 26px; font-weight: bold; color: #000000; letter-spacing: -0.5px;">Idyll<sup style="font-size: 16px; margin-left: 2px; color: #000000;">↗</sup></span>
-            </td>
-            <td style="text-align: right; vertical-align: middle; color: #888888; font-size: 14px;">
-              ${formattedDate}
-            </td>
-          </tr>
-        </table>
-
-        <hr style="border: 0; border-top: 1px solid #EAEAEA; margin-bottom: 30px;" />
-
-        <!-- Title Section with Left Orange Border -->
-        <div style="border-left: 4px solid #FF8156; padding-left: 16px; margin-bottom: 30px;">
-          <h1 style="font-size: 24px; font-weight: bold; color: #111111; margin: 0; line-height: 1.2;">Thank you! We have received your project information.</h1>
-        </div>
-
-        <!-- Body Text -->
-        <div style="font-size: 16px; line-height: 1.6; color: #444444; margin-bottom: 40px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">
-          <p style="margin-top: 0; margin-bottom: 20px;">Thank you! We have received your project information.</p>
-          <p style="margin-bottom: 20px;">Our team will review the details and contact you shortly.</p>
-          <p style="margin-bottom: 20px;">This is an automated message. Please do not reply to this message. If you would like to speak with us directly, please click the "Contact Us" button below.</p>
-          <p style="margin-bottom: 0; color: #555555;">— Idyll Productions</p>
-        </div>
-
-        <!-- Contact Us Button -->
-        <div style="margin-bottom: 40px;">
-          <a href="${contactLink}" style="background-color: #FF8156; color: #ffffff; font-size: 14px; font-weight: bold; text-decoration: none; padding: 14px 28px; border-radius: 4px; display: inline-block; letter-spacing: 0.5px; text-transform: uppercase;">CONTACT US</a>
-        </div>
-
-        <!-- Footer Box -->
-        <table style="width: 100%; border-collapse: collapse; background-color: #FFF2EE; border-top: 3px solid #FF8156; border-radius: 4px; padding: 16px 20px;">
-          <tr>
-            <td style="padding: 16px 20px;">
-              <table style="width: 100%; border-collapse: collapse;">
-                <tr>
-                  <td style="vertical-align: middle; width: 30px; padding: 0;">
-                    <span style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: #007AFF; color: #ffffff; text-align: center; line-height: 18px; font-size: 11px; font-weight: bold;">✓</span>
-                  </td>
-                  <td style="vertical-align: middle; color: #555555; font-size: 12px; line-height: 1.5; padding: 0;">
-                    This email was generated by the Idyll Productions Workspace.<br />
-                    <span style="color: #888888;">© 2026 Idyll Productions Email System. All rights reserved.</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-        </table>
-      </div>
-    `;
-
-    const resendApiKey = import.meta.env.VITE_RESEND_API_KEY || '';
-
-    // 1. Notify Admin
-    try {
-      const response = await fetch('/api/resend/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          from: 'Idyll Productions <info@idyllproductions.work>',
-          to: ['harsh@idyllproductions.com'],
-          subject: 'New Contact Form Submission',
-          html: adminHtml
-        })
-      });
-
-      if (!response.ok) {
-        const errText = await response.text();
-        console.error('Contact Form Admin Email Error:', errText);
-      }
-    } catch (e) {
-      console.error('Failed to notify admin on contact submission:', e);
-    }
-
-    // 2. Notify Client
-    try {
-      const response = await fetch('/api/resend/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          from: 'Idyll Productions <info@idyllproductions.work>',
-          to: [formData.email],
-          subject: 'Thank you! We have received your project information.',
-          html: clientHtml
-        })
-      });
-
-      if (!response.ok) {
-        const errText = await response.text();
-        console.error('Contact Form Client Email Error:', errText);
-      }
-    } catch (e) {
-      console.error('Failed to notify client on contact submission:', e);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -197,14 +62,19 @@ const ContactPage: React.FC = () => {
     }
 
     setIsSubmitting(true);
-    await sendEmails();
+    setHasFailed(false);
+    const sent = await sendForm('contact', { ...formData, website });
     setIsSubmitting(false);
+    if (!sent) {
+      setHasFailed(true);
+      return;
+    }
     setIsSubmitted(true);
   };
 
   if (isSubmitted) {
     return (
-      <div className="bg-white min-h-screen relative text-slate-800 flex items-center justify-center px-4 pt-32 pb-16" style={{ fontFamily: 'Inter, sans-serif' }}>
+      <div className="bg-white min-h-screen relative text-slate-800 flex items-center justify-center px-4 pt-32 pb-16" style={{ fontFamily: 'Figtree, sans-serif' }}>
         {/* Global dots pattern */}
         <div className="absolute top-0 left-0 right-0 h-[85vh] pointer-events-none" style={{
           zIndex: 1,
@@ -241,7 +111,7 @@ const ContactPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-white min-h-screen relative text-slate-800" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="bg-white min-h-screen relative text-slate-800" style={{ fontFamily: 'Figtree, sans-serif' }}>
       {/* Global dots pattern */}
       <div className="absolute top-0 left-0 right-0 h-[85vh] pointer-events-none" style={{
         zIndex: 1,
@@ -255,17 +125,7 @@ const ContactPage: React.FC = () => {
         
         {/* Header */}
         <div className="text-center mb-16 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] mb-6" style={{
-            background: 'rgba(255, 129, 86, 0.1)',
-            border: '1px solid rgba(255, 129, 86, 0.2)'
-          }}>
-            <div className="w-2 h-2 rounded-full" style={{
-              background: '#FF8156'
-            }}></div>
-            <span className="font-medium text-sm" style={{
-              color: '#FF8156'
-            }}>Get in touch</span>
-          </div>
+          <p className="font-inter text-sm sm:text-base font-medium text-slate-500 mb-4">Get in touch</p>
           <h1 className="font-sf-pro text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900 leading-[1.1] mb-6">
             Contact <span className="bg-gradient-to-r from-[#FF8156] via-[#FF8C00] to-[#E8650A] text-transparent bg-clip-text">Idyll Productions</span>
           </h1>
@@ -363,6 +223,9 @@ const ContactPage: React.FC = () => {
                   ></textarea>
                 </div>
 
+                <BotTrap value={website} onChange={setWebsite} />
+                {hasFailed && <SendError email="contact@idyllproductions.com" />}
+
                 <button
                   type="submit"
                   disabled={isSubmitting}
@@ -395,16 +258,12 @@ const ContactPage: React.FC = () => {
                     harsh@idyllproductions.com
                   </a>
                   <span className="text-slate-300">•</span>
-                  <a href="mailto:rohitidyllproductions@gmail.com" className="font-semibold text-slate-700 hover:text-[#FF8156] transition-colors">
-                    rohitidyllproductions@gmail.com
+                  <a href="mailto:rohit@idyllproductions.com" className="font-semibold text-slate-700 hover:text-[#FF8156] transition-colors">
+                    rohit@idyllproductions.com
                   </a>
                   <span className="text-slate-300">•</span>
-                  <a href="mailto:zadaidyllproductions@gmail.com" className="font-semibold text-slate-700 hover:text-[#FF8156] transition-colors">
-                    zadaidyllproductions@gmail.com
-                  </a>
-                  <span className="text-slate-300">•</span>
-                  <a href="mailto:nishaidyllproductions@gmail.com" className="font-semibold text-slate-700 hover:text-[#FF8156] transition-colors">
-                    nishaidyllproductions@gmail.com
+                  <a href="mailto:sales@idyllproductions.com" className="font-semibold text-slate-700 hover:text-[#FF8156] transition-colors">
+                    sales@idyllproductions.com
                   </a>
                 </div>
               </div>
@@ -438,7 +297,7 @@ const ContactPage: React.FC = () => {
               </p>
             </div>
             <div className="flex-grow w-full rounded-2xl overflow-hidden border border-slate-100 min-h-[450px]">
-              <div style={{ width: "100%", height: "100%", overflow: "scroll" }} id="my-cal-inline-quick-meet"></div>
+              <div style={{ width: "100%", height: "100%", overflow: "scroll" }} id="my-cal-inline-contact"></div>
             </div>
           </div>
         </div>

@@ -6,8 +6,8 @@ import HlsVideo from './HlsVideo';
 
 interface UGCItem {
   video: string;
-  views: string;
-  likes: string;
+  views?: string;
+  likes?: string;
 }
 
 interface UGCGalleryProps {
@@ -18,14 +18,14 @@ interface UGCGalleryProps {
 const UGCGallery: React.FC<UGCGalleryProps> = ({ items }) => {
   const [isMobile, setIsMobile] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      return window.innerWidth <= 768;
+      return window.innerWidth < 1024;
     }
     return false;
   });
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768);
+      setIsMobile(window.innerWidth < 1024);
     };
     handleResize();
     window.addEventListener('resize', handleResize);
@@ -56,24 +56,31 @@ const UGCGallery: React.FC<UGCGalleryProps> = ({ items }) => {
 
           {/* Stats Overlay - solid 70% dark background, zero backdrop-filter */}
           <div className="ugc-stats" style={{ zIndex: 20 }}>
-            <div className="ugc-stat">
-              <Eye className="w-4 h-4" />
-              <span>{item.views}</span>
-            </div>
-            <div className="ugc-stat">
-              <Heart className="w-4 h-4" />
-              <span>{item.likes}</span>
-            </div>
+            {item.views && (
+              <div className="ugc-stat">
+                <Eye className="w-4 h-4" />
+                <span>{item.views}</span>
+              </div>
+            )}
+            {item.likes && (
+              <div className="ugc-stat">
+                <Heart className="w-4 h-4" />
+                <span>{item.likes}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
     </div>
   );
 
-  // On mobile: remove this UGC gallery so mobile stays ultra-fast;
-  // all UGC videos are presented in the "Our Work" category section below.
+  // Phones and tablets: three still-standing videos in a row. Only three load, so it stays light.
   if (isMobile) {
-    return null;
+    return (
+      <div className="ugc-row">
+        {items.slice(0, 3).map((item) => renderVideoCard(item, `row-${item.video}`))}
+      </div>
+    );
   }
 
   // Desktop: 3 infinite scrolling columns

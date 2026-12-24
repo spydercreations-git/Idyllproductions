@@ -1,4 +1,6 @@
 import React, { useEffect, useRef } from 'react';
+import { AudioLines, Mic, Music2 } from 'lucide-react';
+import { DemoCursor, centreOf, cursorAt, drawCursor } from './DemoCursor';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -23,13 +25,25 @@ const vo = (x: number) => {
   return a;
 };
 
+// `depth` is how far the cursor has pulled the music down (0 to 1)
+let depth = 1;
 const duck = (x: number) => {
   let d = 0;
   for (const [s, e] of SPEECH) {
     d = Math.max(d, clamp((x - s + 0.04) / 0.04) * clamp((e + 0.04 - x) / 0.04));
   }
-  return 1 - 0.62 * d;
+  return 1 - 0.62 * d * depth;
 };
+
+// Where on the music lane the cursor grabs the volume line
+const GRAB_X = 0.26;
+const GRAB_AT = 900;
+const DROP_AT = 1700;
+const PLAY_AT = 2300;
+const LOOP = 8800;
+const LANE_H = 34;
+const LANE_GAP = 8;
+const easeInOut = (p: number) => p * p * (3 - 2 * p);
 
 const HITS = [
   { x: 0.04, a: 0.9, w: 0.05 },
@@ -62,6 +76,9 @@ export const SoundCard = React.forwardRef<HTMLDivElement, SoundCardProps>(
   ({ isVisibleOnScroll = true }, forwardedRef) => {
     const cardRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const vizRef = useRef<HTMLDivElement>(null);
+    const cursorRef = useRef<HTMLDivElement>(null);
+    const chipRef = useRef<HTMLSpanElement>(null);
     const mlRef = useRef<HTMLElement>(null);
     const mrRef = useRef<HTMLElement>(null);
 
@@ -110,7 +127,28 @@ export const SoundCard = React.forwardRef<HTMLDivElement, SoundCardProps>(
 
     const renderFrame = (t: number) => {
       if (!W || !H) return;
-      const play = clamp(t / 5600);
+      const play = clamp((t - PLAY_AT) / 5600);
+      // Pulled down by the cursor, then released again as the loop ends
+      depth = easeInOut(clamp((t - GRAB_AT - 100) / (DROP_AT - GRAB_AT - 100))) * (1 - easeInOut(clamp((t - 8200) / 500)));
+      const db = Math.round(9 * depth);
+      if (chipRef.current) chipRef.current.textContent = db ? `Music −${db} dB under voice` : 'Music 0 dB';
+
+      const off = centreOf(cv, vizRef.current);
+      const left = off.x - W / 2;
+      const topY = off.y - H / 2;
+      const lineY = topY + 2 * (LANE_H + LANE_GAP) + 5 + (1 - duck(GRAB_X)) * (LANE_H - 14);
+      const grab = { x: left + W * GRAB_X, y: lineY };
+      const home = { x: left + W * 0.55, y: topY + H + 8 };
+      const stops = [
+        { t: 0, ...home },
+        { t: GRAB_AT, ...grab, click: true },
+        { t: DROP_AT, ...grab },
+        { t: PLAY_AT, x: left + 2, y: topY + 4, click: true },
+        { t: PLAY_AT + 1100, ...home },
+        { t: LOOP, ...home }
+      ];
+      const held = t >= GRAB_AT && t < DROP_AT;
+      drawCursor(cursorRef.current, t, held ? grab : cursorAt(t, stops, 700), stops, held);
 
       // Colors matching the brand palette
       const C = {
@@ -123,8 +161,8 @@ export const SoundCard = React.forwardRef<HTMLDivElement, SoundCardProps>(
       };
 
       ctx.clearRect(0, 0, W, H);
-      const LH = 34;
-      const GAP = 8;
+      const LH = LANE_H;
+      const GAP = LANE_GAP;
       const step = 3;
 
       LANES.forEach((ln, li) => {
@@ -183,16 +221,17 @@ export const SoundCard = React.forwardRef<HTMLDivElement, SoundCardProps>(
       }
     };
 
+    let currentT = 0;
     updateSize();
 
     const resizeObserver = new ResizeObserver(() => {
       updateSize();
-      renderFrame(4200);
+      renderFrame(prefersReducedMotion ? 6000 : currentT);
     });
     resizeObserver.observe(cv);
 
     if (prefersReducedMotion) {
-      renderFrame(4200);
+      renderFrame(6000);
       return () => {
         resizeObserver.disconnect();
       };
@@ -201,8 +240,6 @@ export const SoundCard = React.forwardRef<HTMLDivElement, SoundCardProps>(
     let isIntersecting = false;
     let rafId: number;
     let last = performance.now();
-    let currentT = 0;
-    const LOOP = 6200;
 
     const observer = new IntersectionObserver(
       entries => {
@@ -220,11 +257,11 @@ export const SoundCard = React.forwardRef<HTMLDivElement, SoundCardProps>(
       observer.observe(cardRef.current);
     }
 
-    renderFrame(4200);
+    renderFrame(0);
 
     const tick = (now: number) => {
       if (isIntersecting) {
-        const dt = Math.min(64, now - last);
+        const dt = Math.max(0, Math.min(64, now - last));
         currentT = (currentT + dt) % LOOP;
         renderFrame(currentT);
       }
@@ -253,31 +290,21 @@ export const SoundCard = React.forwardRef<HTMLDivElement, SoundCardProps>(
       }}
     >
       <div
-        className="relative rounded-3xl overflow-hidden group shadow-sm hover:shadow-2xl transition-all duration-500 p-[2px] cursor-pointer h-full"
-        style={{
-          background: 'rgba(255, 107, 52, 0.15)'
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.background = '#FF8156';
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.background = 'rgba(255, 107, 52, 0.15)';
-        }}
-      >
-        <div className="why-card-inner w-full h-full bg-white rounded-[22px] p-6 sm:p-8 flex flex-col justify-between">
+        className="h-full">
+        <div className="why-card-inner w-full h-full flex flex-col justify-between">
           {/* Animation View - Sound Design & Motion */}
-          <div className="why-viz snd" aria-hidden="true">
+          <div ref={vizRef} className="why-viz snd" aria-hidden="true">
             <div className="lanes-l">
               <div className="lane-tag">
-                <b>VO</b>
+                <b><Mic /></b>
                 <span className="mono">Voice</span>
               </div>
               <div className="lane-tag">
-                <b>FX</b>
+                <b><AudioLines /></b>
                 <span className="mono">SFX</span>
               </div>
               <div className="lane-tag">
-                <b>♪</b>
+                <b><Music2 /></b>
                 <span className="mono">Music</span>
               </div>
             </div>
@@ -294,12 +321,13 @@ export const SoundCard = React.forwardRef<HTMLDivElement, SoundCardProps>(
             </div>
             <div className="snd-foot">
               <span className="mono">Mix · auto ducking</span>
-              <span className="chip">Music −9 dB under voice</span>
+              <span ref={chipRef} className="chip">Music −9 dB under voice</span>
             </div>
+            <DemoCursor ref={cursorRef} />
           </div>
 
           <div>
-            <h3 className="font-sf-pro text-2xl sm:text-3xl font-bold text-slate-900 mb-3 tracking-tight">
+            <h3 className="font-sf-pro text-2xl sm:text-3xl font-semibold text-slate-900 mb-3 tracking-tight">
               Sound Design & Motion
             </h3>
             <p className="font-sf-pro text-[17px] sm:text-lg text-slate-600 leading-relaxed font-normal">

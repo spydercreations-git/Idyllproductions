@@ -34,7 +34,7 @@ const ServicesPage: React.FC = () => {
     },
     {
       title: "Motion Graphics & Kinetic Design",
-      slug: "/#our-work",
+      slug: "/work",
       desc: "2D animations, custom lower-thirds, graphic title cards, and logo stingers tailored to your brand identity.",
       features: ["Custom animated assets", "Brand guideline matching", "Clean vector movement", "Transparent alpha exports"],
       icon: <Layers className="w-8 h-8 text-[#FF8156]" />
@@ -49,7 +49,7 @@ const ServicesPage: React.FC = () => {
   ];
 
   return (
-    <div className="bg-white min-h-screen text-slate-800" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="bg-white min-h-screen text-slate-800" style={{ fontFamily: 'Figtree, sans-serif' }}>
       {/* Background radial grid */}
       <div 
         className="absolute top-0 left-0 right-0 h-[85vh] pointer-events-none"
@@ -79,13 +79,10 @@ const ServicesPage: React.FC = () => {
 
         {/* Hero Section */}
         <div className="text-center max-w-4xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#FF8156]/10 text-[#FF8156] border border-[#FF8156]/20 mb-6">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Comprehensive Video Production & Creative Editing</span>
-          </div>
+          <p className="font-inter text-sm sm:text-base font-medium text-slate-500 mb-4">Comprehensive Video Production & Creative Editing</p>
 
           <h1 className="font-sf-pro text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900 leading-[1.1] mb-6">
-            Video Editing Services | Idyll Productions
+            Video editing services
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
@@ -95,29 +92,29 @@ const ServicesPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/contact"
-              className="w-full sm:w-auto px-8 py-3.5 bg-[#FF8156] text-white font-bold rounded-xl hover:bg-[#e87245] transition-all duration-300 shadow-md flex items-center justify-center gap-2 text-base"
+              className="w-full sm:w-auto px-8 py-3.5 bg-[#FF8156] text-white font-medium rounded-[4px] hover:bg-[#e87245] transition-all duration-300 shadow-md flex items-center justify-center gap-2 text-base"
             >
               Start a Project
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/pricing"
-              className="w-full sm:w-auto px-8 py-3.5 bg-slate-100 text-slate-900 font-bold rounded-xl hover:bg-slate-200 transition-all duration-300 border border-slate-200 text-base"
+              to="/work"
+              className="w-full sm:w-auto px-8 py-3.5 bg-slate-100 text-slate-900 font-medium rounded-[4px] hover:bg-slate-200 transition-all duration-300 border border-slate-200 text-base"
             >
-              View Pricing
+              See our work
             </Link>
           </div>
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+        <div className="line-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-20">
           {services.map((service, index) => (
             <div 
               key={index}
-              className="bg-slate-50 border border-slate-200/80 rounded-3xl p-8 hover:border-[#FF8156]/50 transition-all duration-300 hover:shadow-xl flex flex-col justify-between"
+              className="flex flex-col justify-between"
             >
               <div>
-                <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center shadow-sm mb-6">
+                <div className="mb-5">
                   {service.icon}
                 </div>
                 <h3 className="font-sf-pro text-2xl font-bold text-slate-900 mb-3">{service.title}</h3>
@@ -143,22 +140,29 @@ const ServicesPage: React.FC = () => {
           ))}
         </div>
 
+        <p className="-mt-10 mb-20 text-center text-base text-slate-600">
+          Working with AI avatars or AI generated clips?{' '}
+          <Link to="/ai-ugc-video-editing" className="font-medium text-slate-900 underline underline-offset-4 hover:text-[#FF8156]">
+            See AI UGC video editing
+          </Link>
+        </p>
+
         {/* Bottom CTA */}
-        <div className="text-center bg-slate-900 text-white rounded-3xl p-10 sm:p-14">
-          <h2 className="font-sf-pro text-3xl sm:text-4xl font-bold mb-4">
+        <section className="border-t border-slate-200 pt-16 md:pt-24 text-center">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl tracking-tight text-slate-900">
             Need customized video editing for your brand?
           </h2>
-          <p className="text-slate-400 max-w-xl mx-auto mb-8 text-base">
-            Reach out directly to Harsh, Rohit, or Zada to schedule an onboarding call and discuss tailored creative workflows.
+          <p className="mt-5 max-w-xl mx-auto text-base sm:text-lg leading-relaxed text-slate-600">
+            Tell us what you are making. Harsh, Rohit or Zada will set up a call and plan the edit with you.
           </p>
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#FF8156] text-white font-bold rounded-xl hover:bg-[#e87245] transition-all duration-300 shadow-md"
+            className="mt-8 inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[4px] bg-[#FF8156] text-white text-base font-medium hover:bg-[#e87245] transition-colors"
           >
-            Contact Our Team
+            Contact our team
             <ArrowRight className="w-4 h-4" />
           </Link>
-        </div>
+        </section>
       </div>
     </div>
   );

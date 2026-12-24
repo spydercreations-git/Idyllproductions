@@ -15,6 +15,8 @@ interface GlassSurfaceProps {
   opacity?: number;
   mixBlendMode?: CSSProperties['mixBlendMode'];
   border?: string;
+  /** Opaque white, so dark content scrolling underneath can't show through */
+  solid?: boolean;
 }
 
 const GlassSurface: React.FC<GlassSurfaceProps> = ({
@@ -32,6 +34,7 @@ const GlassSurface: React.FC<GlassSurfaceProps> = ({
   opacity = 0.9,
   mixBlendMode = 'normal',
   border,
+  solid = false,
 }) => {
   const [isMobile, setIsMobile] = React.useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -57,8 +60,8 @@ const GlassSurface: React.FC<GlassSurfaceProps> = ({
     mixBlendMode,
     backdropFilter: isMobile ? 'none' : `blur(${blurAmount}px) brightness(${brightness}%) saturate(120%)`,
     WebkitBackdropFilter: isMobile ? 'none' : `blur(${blurAmount}px) brightness(${brightness}%) saturate(120%)`,
-    background: isMobile ? 'rgba(255, 255, 255, 0.95)' : `rgba(255, 255, 255, ${displace * 0.3})`,
-    border: border || '1px solid rgba(255, 255, 255, 0.3)',
+    background: solid ? '#ffffff' : isMobile ? 'rgba(255, 255, 255, 0.95)' : `rgba(255, 255, 255, ${displace * 0.3})`,
+    border: border || (solid ? '1px solid #e2e8f0' : '1px solid rgba(255, 255, 255, 0.3)'),
   };
 
   return (

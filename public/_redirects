@@ -6,8 +6,23 @@ http://idyllproductions.in/*   https://idyllproductions.com/:splat  301!
 /sitemap.xml  /sitemap.xml  200
 /robots.txt   /robots.txt   200
 
-# Proxy Resend API requests to avoid CORS
-/api/resend/*  https://api.resend.com/:splat  200!
+# Short links go to the proper category pages
+/ugc  /category/ugc  301
+/films  /work  301
+/short-form  /category/short-form-content  301
+/long-form  /category/long-form  301
+/saas-tech  /category/saas-tech-videos  301
+/gaming  /category/gaming-content  301
+/rhythmic-montage  /category/rhythmic-montage  301
+
+# This address used to show the beginner guide under the wrong title
+/blog/top-10-video-editing-mistakes  /blog/how-to-start-video-editing-journey  301
+
+# The pricing page is gone, prices are shared on a call
+/pricing  /contact  301
+
+# Every format has its own link, all opened by the same page
+/formats/*  /formats.html  200
 
 # Custom 404 fallback for URLs that do not exist
 /*  /404.html  404

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Calendar, Clock } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 
 const Blog1: React.FC = () => {
   return (
@@ -82,20 +82,6 @@ const Blog1: React.FC = () => {
             <p className="text-slate-700 leading-relaxed mb-6">
               Starting your video editing journey doesn't have to be overwhelming. Take it one step at a time, practice every day, and remember – every professional editor was once a beginner too. At Idyll Productions, we're always here to help you grow. Need professional editing done for you? Reach out to our team today!
             </p>
-          </div>
-
-          {/* Navigation */}
-          <div className="mt-16 pt-8 border-t border-slate-200 flex justify-between items-center">
-            <div className="text-slate-400">
-              <span className="text-sm">Previous Post</span>
-            </div>
-            <Link
-              to="/blog/premiere-pro-vs-davinci-resolve-vs-final-cut-pro"
-              className="flex items-center gap-2 text-slate-900 hover:text-purple-600 transition-colors group"
-            >
-              <span className="font-semibold">Next Post</span>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
           </div>
         </div>
       </article>

@@ -19,7 +19,25 @@
     transparent 100%);
 }
 
-/* Mobile - Hide UGC Gallery completely on mobile screens */
+/* Phones and tablets: one row of three videos */
+.ugc-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .ugc-row {
+    gap: 8px;
+  }
+
+  /* Only room for the views on such narrow videos */
+  .ugc-row .ugc-stat + .ugc-stat {
+    display: none;
+  }
+}
+
+/* The moving three-column wall is for wide screens only */
 @media (max-width: 1023px) {
   .ugc-gallery-grid-wrapper,
   .ugc-mobile-static-grid {
@@ -327,5 +345,25 @@
   .ugc-mute-btn svg {
     width: 16px;
     height: 16px;
+  }
+}
+
+/* Small laptops: narrower videos, so smaller counts that still fit */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .ugc-stats {
+    bottom: 10px;
+    left: 10px;
+    gap: 6px;
+  }
+
+  .ugc-stat {
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .ugc-stat svg {
+    width: 13px;
+    height: 13px;
   }
 }

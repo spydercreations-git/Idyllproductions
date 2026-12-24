@@ -27,3 +27,12 @@ compressed-videos/
 *.sln
 *.sw?
 *.zip
+
+# Leftover files waiting to be deleted by hand
+_to_delete/
+
+# Admin panel changes made on localhost
+.local-content/
+
+# Secret keys
+.env

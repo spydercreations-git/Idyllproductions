@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, Target, Award } from 'lucide-react';
+import { Users, Target, Award, ArrowRight } from 'lucide-react';
+import { SkeletonImage } from '../components/Skeleton';
 
 const AboutPage: React.FC = () => {
   // Initialize Cal.com floating popup
@@ -72,7 +73,7 @@ const AboutPage: React.FC = () => {
       })(window, "https://app.cal.com/embed/embed.js", "init");
       Cal("init", "quick-meet", {origin:"https://app.cal.com"});
       Cal.ns["quick-meet"]("floatingButton", {
-        "calLink":"harsh-pawar-vtrl47/quick-meet",
+        "calLink":"harsh-pawar-2l7nmj/secret",
         "config":{"layout":"month_view","useSlotsViewOnSmallScreen":"true"},
         "buttonText":"Book a Call"
       }); 
@@ -111,41 +112,44 @@ const AboutPage: React.FC = () => {
   const team = [
     {
       name: "Harsh",
-      role: "CEO - CHIEF EXECUTIVE OFFICER",
-      description: "CEO & Founder of Idyll Productions, and a professional motion designer.",
+      role: "Founder and CEO",
+      description: "Started Idyll Productions and leads the company. Also a professional motion designer.",
       slug: "/team/harsh"
     },
     {
       name: "Rohit Gaikwad",
-      role: "COO - CHIEF OPERATING OFFICER",
+      role: "Chief Operating Officer",
       description: "Operations expert who operates all teams and ensures smooth project delivery and coordination.",
       slug: "/team/rohit"
     },
     {
       name: "Zada",
-      role: "CSO - CHIEF SALES OFFICER",
+      role: "Chief Sales Officer",
       description: "Commercial sales manager who drives business growth and manages key client relationships.",
       slug: "/team/zada"
     },
     {
       name: "Nisha",
-      role: "DESIGN HEAD",
-      description: "Creative design lead overseeing visual identity, art direction, and brand graphics."
+      role: "Head of Design",
+      description: "Creative design lead overseeing visual identity, art direction, and brand graphics.",
+      slug: "/team/nisha"
     },
     {
       name: "Aarav",
-      role: "CFO - CHIEF FINANCIAL OFFICER",
-      description: "Financial manager who handles all payments and financial operations of the company."
+      role: "Chief Financial Officer",
+      description: "Financial manager who handles all payments and financial operations of the company.",
+      slug: "/team/aarav"
     },
     {
-      name: "Parth",
-      role: "CDO - CHIEF DATA OFFICER",
-      description: "Manages the industrial software for internal databases and ensures data integrity across all systems."
+      name: "Blake",
+      role: "Senior Developer",
+      description: "Senior developer on our engineering team who works on our website and the tools we use every day.",
+      slug: "/team/blake"
     }
   ];
 
   return (
-    <div className="bg-white min-h-screen relative text-slate-800" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="bg-white min-h-screen relative text-slate-800" style={{ fontFamily: 'Figtree, sans-serif' }}>
       {/* Global dots pattern */}
       <div className="absolute top-0 left-0 right-0 h-[85vh] pointer-events-none" style={{
         zIndex: 1,
@@ -158,17 +162,7 @@ const AboutPage: React.FC = () => {
       {/* Hero Section */}
       <section className="relative pt-32 pb-16 px-4 sm:px-6 md:px-8 overflow-hidden z-10">
         <div className="max-w-6xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] mb-6" style={{
-            background: 'rgba(255, 129, 86, 0.1)',
-            border: '1px solid rgba(255, 129, 86, 0.2)'
-          }}>
-            <div className="w-2 h-2 rounded-full" style={{
-              background: '#FF8156'
-            }}></div>
-            <span className="font-medium text-sm" style={{
-              color: '#FF8156'
-            }}>About our company</span>
-          </div>
+          <p className="font-inter text-sm sm:text-base font-medium text-slate-500 mb-4">About our company</p>
           <h1 className="font-sf-pro text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900 leading-[1.1] mb-6">
             About <span className="text-[#FF8156]">Idyll Productions</span>
           </h1>
@@ -181,7 +175,7 @@ const AboutPage: React.FC = () => {
       {/* Who We Are & What We Do */}
       <section className="py-16 px-4 sm:px-6 md:px-8 relative z-10">
         <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12">
+          <div className="line-columns grid md:grid-cols-2">
             {/* Who We Are */}
             <div>
               <h2 className="text-3xl font-bold mb-6 text-slate-900">Who We Are</h2>
@@ -220,14 +214,14 @@ const AboutPage: React.FC = () => {
       {/* Values */}
       <section className="py-16 px-4 sm:px-6 md:px-8 relative z-10">
         <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="line-grid md:grid-cols-3">
             {values.map((value, index) => (
               <div 
                 key={index}
-                className="bg-white rounded-2xl p-8 border border-slate-200 hover:border-[#FF8156] hover:shadow-xl hover:ring-1 hover:ring-[#FF8156] transition-all duration-300"
+                className=""
               >
                 <div 
-                  className="w-16 h-16 rounded-xl flex items-center justify-center mb-6 bg-[#FF8156]/10"
+                  className="mb-5"
                 >
                   <div className="text-[#FF8156]">
                     {value.icon}
@@ -244,62 +238,52 @@ const AboutPage: React.FC = () => {
       {/* Team Section */}
       <section id="team" className="py-16 px-4 sm:px-6 md:px-8 relative z-10">
         <div className="max-w-6xl mx-auto">
-          <h2 className="font-sf-pro text-3xl sm:text-4xl font-bold text-center mb-12 text-slate-900">Our Team</h2>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {team.map((member, index) => {
-              const cardContent = (
-                <div 
-                  className="bg-white rounded-2xl p-8 border border-slate-200 hover:border-[#FF8156] hover:shadow-xl hover:ring-1 hover:ring-[#FF8156] transition-all duration-300 text-center h-full flex flex-col justify-between"
-                >
-                  <div>
-                    <div 
-                      className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-orange-50 border border-orange-200"
-                    >
-                      <Users className="w-8 h-8 text-[#FF8156]" />
-                    </div>
-                    <h3 className="text-xl font-bold mb-1 text-slate-900">{member.name}</h3>
-                    <p className="text-xs font-bold mb-3 text-[#FF8156] uppercase tracking-wider">
-                      {member.role}
-                    </p>
-                    <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">{member.description}</p>
-                  </div>
-                  {member.slug && (
-                    <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-xs font-bold text-[#FF8156]">
-                      <span>View Profile</span>
-                      <span className="transition-transform group-hover:translate-x-1">→</span>
-                    </div>
-                  )}
-                </div>
-              );
+          <h2 className="text-3xl sm:text-4xl md:text-5xl tracking-tight text-center mb-10 md:mb-14 text-slate-900">Our Team</h2>
 
-              return member.slug ? (
-                <Link key={index} to={member.slug} className="group block h-full">
-                  {cardContent}
-                </Link>
-              ) : (
-                <div key={index} className="h-full">
-                  {cardContent}
-                </div>
-              );
-            })}
+          <div className="border border-slate-200">
+            <div className="line-grid sm:grid-cols-2 lg:grid-cols-3">
+              {team.map((member) => {
+                const details = (
+                  <>
+                    <h3 className="text-2xl text-slate-900">{member.name}</h3>
+                    <p className="mt-1 text-base text-[#C2471A]">{member.role}</p>
+                    <p className="mt-4 text-base leading-relaxed text-slate-600">{member.description}</p>
+                    {member.slug && (
+                      <p className="mt-auto pt-6 flex items-center gap-2 text-base font-medium text-slate-900 group-hover:text-[#FF8156] transition-colors">
+                        View profile
+                        <ArrowRight className="w-4 h-4" />
+                      </p>
+                    )}
+                  </>
+                );
+                const cell = 'group flex flex-col !px-6 md:!px-9';
 
-            {/* Our Editors Card */}
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 hover:border-[#FF8156] hover:shadow-xl hover:ring-1 hover:ring-[#FF8156] transition-all duration-300 text-center h-full flex flex-col justify-between">
-              <div>
-                <div 
-                  className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-orange-50 border border-orange-200"
-                >
-                  <Users className="w-8 h-8 text-[#FF8156]" />
-                </div>
-                <h3 className="text-xl font-bold mb-1 text-slate-900">Our Editors</h3>
-                <p className="text-xs font-bold mb-3 text-[#FF8156] uppercase tracking-wider">
-                  20+ HIGH SKILLED EDITORS
-                </p>
-                <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">
+                return member.slug ? (
+                  <Link key={member.name} to={member.slug} className={cell}>{details}</Link>
+                ) : (
+                  <div key={member.name} className={cell}>{details}</div>
+                );
+              })}
+            </div>
+
+            {/* Second row of its own, so the member grid above stays full */}
+            <div className="border-t border-slate-200 grid md:grid-cols-2">
+              <div className="px-6 md:px-9 py-8 md:py-10">
+                <h3 className="text-2xl text-slate-900">Our Editors</h3>
+                <p className="mt-4 text-base leading-relaxed text-slate-600">
                   A talented team of 20+ professional editors working with us to deliver exceptional content every day.
                 </p>
               </div>
+              <Link to="/apply" className="group border-t md:border-t-0 md:border-l border-slate-200 px-6 md:px-9 py-8 md:py-10">
+                <h3 className="text-2xl text-slate-900">Your name here?</h3>
+                <p className="mt-4 text-base leading-relaxed text-slate-600">
+                  Want to see your name on this page? Have a look at our careers page and apply.
+                </p>
+                <p className="mt-6 flex items-center gap-2 text-base font-medium text-slate-900 group-hover:text-[#FF8156] transition-colors">
+                  See careers
+                  <ArrowRight className="w-4 h-4" />
+                </p>
+              </Link>
             </div>
           </div>
         </div>
@@ -308,14 +292,14 @@ const AboutPage: React.FC = () => {
       {/* IdyllTrack Section */}
       <section className="py-16 px-4 sm:px-6 md:px-8 relative z-10">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 flex flex-col sm:flex-row items-center gap-8 shadow-md hover:border-[#FF8156] transition-all duration-300">
+          <div className="border-y border-slate-200 py-10 sm:py-12 flex flex-col sm:flex-row items-center gap-8">
             <a
               href="https://idylltrackspayments.online"
               target="_blank"
               rel="noopener noreferrer"
               className="flex-shrink-0 hover:opacity-90 transition-opacity"
             >
-              <img
+              <SkeletonImage placeholderWidth={160}
                 src="https://res.cloudinary.com/dokban4io/image/upload/q_auto/f_auto/v1778411351/IdyllTrack_lynurx.png"
                 alt="Idylltrackspayments.online"
                 className="h-20 w-auto object-contain"
@@ -342,9 +326,6 @@ const AboutPage: React.FC = () => {
         <div className="max-w-5xl mx-auto rounded-3xl overflow-hidden shadow-2xl p-8 sm:p-12 md:p-16 relative" style={{
           backgroundColor: '#FF8156'
         }}>
-          {/* Glass Overlay effects */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-yellow-300/30 to-transparent rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-amber-400/20 to-transparent rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 text-center max-w-3xl mx-auto">
             <h2 className="font-sf-pro text-3xl sm:text-4xl font-bold tracking-tight text-white mb-6">
@@ -361,7 +342,7 @@ const AboutPage: React.FC = () => {
                   const cal = (window as any).Cal;
                   if (cal && cal.ns && cal.ns["quick-meet"]) {
                     cal.ns["quick-meet"]("modal", {
-                      calLink: "harsh-pawar-vtrl47/quick-meet",
+                      calLink: "harsh-pawar-2l7nmj/secret",
                       config: {"layout":"month_view","useSlotsViewOnSmallScreen":"true"}
                     });
                   }

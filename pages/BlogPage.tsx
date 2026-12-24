@@ -150,14 +150,18 @@ const blogPosts: BlogPost[] = [
   }
 ];
 
+// Only posts that are really written. Add a slug here (plus a route and an seoConfig entry) once its article exists.
+const WRITTEN_SLUGS = ['how-to-start-video-editing-journey'];
+const publishedPosts = blogPosts.filter((post) => WRITTEN_SLUGS.includes(post.slug));
+
 const BlogPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 6;
   
   const indexOfLastPost = currentPage * postsPerPage;
   const indexOfFirstPost = indexOfLastPost - postsPerPage;
-  const currentPosts = blogPosts.slice(indexOfFirstPost, indexOfLastPost);
-  const totalPages = Math.ceil(blogPosts.length / postsPerPage);
+  const currentPosts = publishedPosts.slice(indexOfFirstPost, indexOfLastPost);
+  const totalPages = Math.ceil(publishedPosts.length / postsPerPage);
 
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber);
@@ -181,14 +185,14 @@ const BlogPage: React.FC = () => {
       {/* Blog Grid */}
       <section className="py-16 px-4 sm:px-6 md:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="line-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {currentPosts.map((post) => (
               <Link
                 key={post.id}
                 to={`/blog/${post.slug}`}
-                className="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                className="group"
               >
-                <div className="p-6">
+                <div>
                   <div className="flex items-center gap-2 mb-4">
                     <span className="px-3 py-1 bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700 text-xs font-semibold rounded-full">
                       {post.category}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ExternalLink, Instagram, Youtube, Twitter, Linkedin } from 'lucide-react';
 
 const SocialsPage: React.FC = () => {
@@ -92,13 +93,13 @@ const SocialsPage: React.FC = () => {
               <p className="text-lg text-[#001B3D]/50 mb-8 max-w-2xl mx-auto">
                 Reach out to us directly for partnerships, collaborations, or just to say hello.
               </p>
-              <a
-                href="/contact"
+              <Link
+                to="/contact"
                 className="inline-flex items-center gap-3 bg-[#0070F3] text-white px-8 py-4 rounded-full font-semibold hover:bg-[#001B3D] transition-all duration-300 shadow-lg shadow-blue-500/10"
               >
                 Get in Touch
                 <ExternalLink className="w-5 h-5" />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

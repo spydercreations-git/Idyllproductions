@@ -22,6 +22,9 @@ export const usePageSEO = () => {
     }
     metaDescription.setAttribute('content', seo.description);
 
+    document.querySelector('meta[name="robots"]')?.setAttribute('content', seo.noindex ? 'noindex' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+    document.querySelector('meta[name="googlebot"]')?.setAttribute('content', seo.noindex ? 'noindex' : 'index, follow');
+
     // Update canonical link
     let linkCanonical = document.querySelector('link[rel="canonical"]');
     if (!linkCanonical) {

@@ -1,12 +1,60 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { 
-  Volume2, Sparkles, Info, ArrowRight, Download
-} from 'lucide-react';
+import { SkeletonImage } from '../components/Skeleton';
+import { Volume2, ArrowRight, Download } from 'lucide-react';
+
+// Same thin-line look as the other pages: white, no cards, no shadows, square corners
+const LINE = 'border-slate-200';
+const PAD = 'px-6 md:px-10 py-10 md:py-12';
+const CELL = 'px-6 md:px-10 py-8 md:py-10';
+const CELL_TITLE = 'text-lg font-medium text-slate-900';
+const CELL_TEXT = 'mt-2 text-base leading-relaxed text-slate-600';
+
+const VALUES = [
+  { title: 'Simplicity', text: 'We remove complexity. From our logo to our onboarding systems and workflows, we design solutions that are simple, direct, and free of noise.' },
+  { title: 'Reliability', text: 'Creative talent is nothing without dependability. We show up, hit deadlines, and execute consistently. Clients can trust us implicitly.' },
+  { title: 'Creativity with Purpose', text: 'We edit with performance in mind. Visuals should command attention, engage deeply, and convert viewers, rather than just look good on a timeline.' },
+  { title: 'Smooth Collaboration', text: 'We integrate smoothly. By building transparent pipelines, we keep feedback loops tight, clear, and positive.' },
+];
+
+const VOICE = [
+  { title: 'Confident but Humble', text: 'We prove our value through execution and dependable results, not boastful pitches.' },
+  { title: 'Direct & Action-Oriented', text: "We value our clients' time. We keep communications short, clear, and actionable." },
+  { title: 'Supportive & Collaborative', text: 'We talk as creative partners, maintaining respect, positivity, and patience.' },
+  { title: 'Systemized & Structured', text: 'Even in conversation, we show organization, keeping feedback clear and timelines explicit.' },
+];
+
+const SectionHead: React.FC<{ num: string; title: string; children?: React.ReactNode }> = ({ num, title, children }) => (
+  <div className={PAD}>
+    <p className="text-base tabular-nums text-[#FF8156]">{num}</p>
+    <h2 className="mt-2 text-3xl sm:text-4xl tracking-tight">{title}</h2>
+    {children && <p className="mt-5 max-w-3xl text-base sm:text-lg leading-relaxed text-slate-600">{children}</p>}
+  </div>
+);
+
+const LineGrid: React.FC<{ items: { title: string; text: string }[] }> = ({ items }) => (
+  <div className="grid sm:grid-cols-2">
+    {items.map(({ title, text }, i) => (
+      <div key={title} className={`${CELL} border-t ${LINE} ${i % 2 === 0 ? 'sm:border-r' : ''}`}>
+        <h3 className={CELL_TITLE}>{title}</h3>
+        <p className={CELL_TEXT}>{text}</p>
+      </div>
+    ))}
+  </div>
+);
+
+const LogoCaption: React.FC<{ name: string; note: string; dark?: boolean }> = ({ name, note, dark }) => (
+  <span className="flex items-center justify-between gap-3 px-4 sm:px-6 pb-5 text-left">
+    <span>
+      <span className={`block text-base font-medium ${dark ? 'text-white' : 'text-slate-900'}`}>{name}</span>
+      <span className={`block text-sm ${dark ? 'text-slate-400' : 'text-slate-500'}`}>{note}</span>
+    </span>
+    <Download className="w-5 h-5 shrink-0 text-slate-400 transition-colors group-hover:text-[#FF8156]" />
+  </span>
+);
 
 const BrandBook: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [activeSection, setActiveSection] = useState('intro');
+  const [activeSection, setActiveSection] = useState('cover');
 
   // Smooth scroll and intersection observer to highlight active sidebar item
   useEffect(() => {
@@ -164,275 +212,155 @@ const BrandBook: React.FC = () => {
       url: 'https://res.cloudinary.com/dxd79mrse/image/upload/v1781437519/Idyll_Productions_White_jenmwr.png',
       label: 'White Logo',
       filename: 'idyll-productions-white.png',
-      bg: 'bg-slate-950',
-      border: 'border-slate-800',
-      labelColor: 'text-slate-400',
+      bg: 'bg-[#111111]',
+      dark: true,
       subLabel: 'On Dark Backgrounds'
     },
     {
       url: 'https://res.cloudinary.com/dxd79mrse/image/upload/v1781437518/Idyll_Productions_Black_aburqi.png',
       label: 'Black Logo',
       filename: 'idyll-productions-black.png',
-      bg: 'bg-white',
-      border: 'border-slate-200',
-      labelColor: 'text-slate-600',
+      bg: 'bg-white hover:bg-slate-50',
       subLabel: 'On Light Backgrounds'
     },
     {
       url: 'https://res.cloudinary.com/dxd79mrse/image/upload/v1781437519/Idyll_Productions_Red_bxhyb6.png',
       label: 'Red Logo',
       filename: 'idyll-productions-red.png',
-      bg: 'bg-white',
-      border: 'border-slate-200',
-      labelColor: 'text-slate-600',
+      bg: 'bg-white hover:bg-slate-50',
       subLabel: 'Red Variant'
     },
     {
       url: 'https://res.cloudinary.com/dxd79mrse/image/upload/v1781437519/Idyll_Productions_Green_n67nwm.png',
       label: 'Green Logo',
       filename: 'idyll-productions-green.png',
-      bg: 'bg-white',
-      border: 'border-slate-200',
-      labelColor: 'text-slate-600',
+      bg: 'bg-white hover:bg-slate-50',
       subLabel: 'Green Variant'
     },
     {
       url: 'https://res.cloudinary.com/dxd79mrse/image/upload/v1781437519/Idyll_Productions_Cobalt_Blue_a1aqsy.png',
       label: 'Cobalt Blue Logo',
       filename: 'idyll-productions-cobalt.png',
-      bg: 'bg-white',
-      border: 'border-slate-200',
-      labelColor: 'text-slate-600',
+      bg: 'bg-white hover:bg-slate-50',
       subLabel: 'Cobalt Variant'
     },
     {
       url: 'https://res.cloudinary.com/dxd79mrse/image/upload/v1781437518/Idyll_Productions_Blue_u7ytzj.png',
       label: 'Blue Logo',
       filename: 'idyll-productions-blue.png',
-      bg: 'bg-white',
-      border: 'border-slate-200',
-      labelColor: 'text-slate-600',
+      bg: 'bg-white hover:bg-slate-50',
       subLabel: 'Blue Variant'
     }
   ];
 
   const brandColors = [
-    {
-      name: 'Primary Brand Orange',
-      hex: '#FF8156',
-      bg: 'bg-[#FF8156]',
-      border: 'border-[#FF8156]',
-      description: 'Main brand accents, highlights & buttons.',
-      textHex: 'text-[#FF8156]'
-    },
-    {
-      name: 'Neutral Obsidian',
-      hex: '#0A0A0F',
-      bg: 'bg-slate-950',
-      border: 'border-slate-700',
-      description: 'Premium backgrounds, headers & dark text.',
-      textHex: 'text-slate-700'
-    },
-    {
-      name: 'Neutral Alabaster',
-      hex: '#FAF9F6',
-      bg: 'bg-[#FAF9F6]',
-      border: 'border-slate-300',
-      description: 'Clean canvases, cards & section layouts.',
-      textHex: 'text-slate-400'
-    }
+    { name: 'Idyll Orange', hex: '#FF8156', description: 'Our main colour. Highlights, accents and main buttons.' },
+    { name: 'Ink', hex: '#0F172A', description: 'Headings and important text.' },
+    { name: 'Black', hex: '#111111', description: 'Dark buttons and dark backgrounds.' },
+    { name: 'White', hex: '#FFFFFF', description: 'The background of every page.' }
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-slate-900 font-inter" style={{ scrollBehavior: 'smooth' }}>
-      
-      {/* Background elegant grid */}
-      <div className="fixed inset-0 pointer-events-none z-0" style={{
-        backgroundImage: `radial-gradient(circle, rgba(0,0,0,0.04) 1.2px, transparent 1.2px)`,
-        backgroundSize: '32px 32px'
-      }} />
+    <div className="brand-book min-h-screen bg-white text-slate-900 font-inter pt-24 md:pt-32">
+      <div className={`border-t ${LINE}`}>
+        <div className={`max-w-7xl mx-auto lg:grid lg:grid-cols-[272px_1fr] xl:border-x ${LINE}`}>
 
-      {/* Main Layout Container */}
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row gap-12 pt-32 pb-24 items-start">
-        
-        {/* LEFT SIDEBAR - Navigation */}
-        <aside className="lg:w-64 flex-shrink-0 lg:sticky lg:top-32 z-20 h-fit max-h-[calc(100vh-8rem)] flex flex-col">
-          
-          {/* Info Card / Header (Stays Fixed) */}
-          <div className="p-5 rounded-2xl border bg-white border-slate-200/80 shadow-sm flex-shrink-0 mb-6">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF8156]">Idyll Productions</span>
-            <h2 className="text-lg font-bold mt-1 tracking-tight">Brand Book</h2>
-            <p className="text-xs text-slate-500 mt-1">Official brand guidelines and identity standards.</p>
-
-            {/* Back to Home button */}
-            <Link
-              to="/"
-              className="mt-4 w-full h-10 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold border transition-all duration-300 bg-slate-900 hover:bg-[#FF8156] text-white border-slate-900 hover:border-[#FF8156] group"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              Back to Home
-            </Link>
-          </div>
-
-          {/* Navigation Links (Scrollable internal area) */}
-          <nav className="hidden lg:flex flex-col space-y-1 overflow-y-auto pb-4 pr-2" style={{ scrollbarWidth: 'thin' }}>
-            {sidebarItems.map((item, idx) => {
-              if (item.header) {
+          {/* Section list. Phones skip it and simply scroll. */}
+          <aside className={`hidden lg:block border-r ${LINE}`}>
+            <nav aria-label="Brand Book sections" className="sticky top-28 py-8 max-h-[calc(100vh-7rem)] overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
+              {sidebarItems.map((item) => {
+                if (item.header) {
+                  return <p key={item.header} className="px-8 pt-7 pb-2 text-sm text-slate-400">{item.header}</p>;
+                }
+                const isActive = activeSection === item.id;
                 return (
-                  <div
-                    key={idx}
-                    className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pt-4 pb-2 pl-3"
-                  >
-                    {item.header}
-                  </div>
-                );
-              }
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleScrollTo(item.id!)}
-                  className={`w-full flex items-center justify-between py-2 px-3 rounded-lg text-sm font-medium transition-all duration-300 group flex-shrink-0 ${
-                    isActive
-                      ? 'text-[#FF8156] bg-[#FF8156]/5 font-semibold translate-x-1'
-                      : 'text-slate-500 hover:text-slate-950 hover:translate-x-1'
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <span className={`text-[10px] font-mono tracking-wider ${isActive ? 'text-[#FF8156]' : 'text-slate-400'}`}>
-                      {item.num}
-                    </span>
-                    <span>{item.label}</span>
-                  </span>
-                  <span className={`w-1.5 h-1.5 rounded-full bg-[#FF8156] transition-all duration-300 ${
-                    isActive ? 'scale-100 opacity-100' : 'scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-40'
-                  }`} />
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
-
-        {/* RIGHT CONTENT AREA - Sections */}
-        <main className="flex-1 max-w-3xl space-y-24 lg:space-y-36">
-          
-          {/* SECTION 00: COVER */}
-          <section 
-            id="cover" 
-            className="brand-section min-h-[50vh] flex flex-col justify-center border-b pb-16 transition-all duration-500"
-            style={{ borderColor: 'rgba(0,0,0,0.06)' }}
-          >
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#FF8156]/10 text-[#FF8156] border border-[#FF8156]/15 w-fit">
-                <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-                <span>Brand Standards v1.0</span>
-              </div>
-              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05]">
-                Idyll<br />
-                <span className="bg-gradient-to-r from-[#FF8156] via-[#FF8C00] to-[#E8650A] text-transparent bg-clip-text">Productions</span>
-              </h1>
-              <p className="text-lg sm:text-xl text-slate-500 font-normal leading-relaxed max-w-2xl">
-                A premium, modern design framework & philosophical foundation representing clarity, reliability, and clean creative systems.
-              </p>
-              
-              <div className="flex gap-4 pt-4">
-                <button 
-                  onClick={() => handleScrollTo('intro')}
-                  className="h-12 px-6 bg-slate-900 text-white hover:bg-[#FF8156] font-bold rounded-xl transition-all duration-300 flex items-center gap-2 group shadow-md"
-                >
-                  <span>Explore Brand Book</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* SECTION 01: PRONUNCIATION & MEANING */}
-          <section id="intro" className="brand-section scroll-mt-24">
-            <div className="space-y-8">
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#FF8156]">01 / Nomenclature</span>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Pronunciation & Meaning</h2>
-              </div>
-
-              {/* Interactive Audio Card */}
-              <div className="p-6 sm:p-8 rounded-3xl border bg-white border-slate-200 relative overflow-hidden">
-                {/* Floating blur effect */}
-                <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#FF8156]/10 rounded-full blur-2xl" />
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
-                  <div className="space-y-2">
-                    <span className="text-sm font-semibold text-slate-400">How to say it</span>
-                    <h3 className="text-4xl font-black tracking-tight text-[#FF8156]">Idyll Productions</h3>
-                    <p className="text-lg font-medium text-slate-500">
-                      Pronounced: <span className="text-slate-900 font-bold underline decoration-[#FF8156] decoration-2">"EYE-dull Productions"</span>
-                    </p>
-                  </div>
-
-                  {/* Audio Playback Trigger */}
                   <button
-                    onClick={handleSpeak}
-                    className={`h-16 w-16 sm:h-20 sm:w-20 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg relative group flex-shrink-0 ${
-                      isPlaying 
-                        ? 'bg-[#FF8156] text-white scale-95' 
-                        : 'bg-slate-900 text-white hover:bg-[#FF8156]'
+                    key={item.id}
+                    onClick={() => handleScrollTo(item.id!)}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`w-full flex items-center gap-4 border-l-2 pl-[30px] pr-4 py-2 text-base text-left transition-colors ${
+                      isActive ? 'border-[#FF8156] text-slate-900 font-medium' : 'border-transparent text-slate-500 hover:text-slate-900'
                     }`}
                   >
-                    {isPlaying ? (
-                      <div className="flex items-center gap-1">
-                        <span className="w-1 h-4 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-                        <span className="w-1 h-6 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
-                        <span className="w-1 h-4 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
-                      </div>
-                    ) : (
-                      <Volume2 className="w-7 h-7 transition-transform duration-300 group-hover:scale-110" />
-                    )}
+                    <span className={`w-5 text-sm tabular-nums ${isActive ? 'text-[#FF8156]' : 'text-slate-400'}`}>{item.num}</span>
+                    {item.label}
                   </button>
-                </div>
+                );
+              })}
+            </nav>
+          </aside>
 
-                <div className="mt-8 pt-6 border-t border-slate-100 flex items-start gap-4">
-                  <div className="w-8 h-8 rounded-lg bg-[#FF8156]/10 flex items-center justify-center text-[#FF8156] flex-shrink-0 mt-0.5">
-                    <Info className="w-4 h-4" />
-                  </div>
-                  <div className="space-y-1.5 text-sm leading-relaxed text-slate-500">
-                    <p className="font-semibold text-slate-900">
-                      Ideal vs. Idyll
-                    </p>
-                    <p>
-                      Many people mistakenly read the name as "Ideal Productions." The correct term is <strong>Idyll</strong>.
-                    </p>
-                    <p>
-                      An <strong>idyll</strong> is a peaceful, pleasant, and idealized scene or place. This captures our core philosophy: achieving elite-tier, high-impact creative results not through stress and chaotic hustle, but through a calm, highly organized, and dependable creative process.
-                    </p>
-                  </div>
+          <main className="min-w-0">
+            {/* 00 Cover */}
+            <section id="cover" className={`brand-section scroll-mt-28 border-b ${LINE} ${PAD} !py-16 md:!py-24`}>
+              <p className="text-base text-slate-500 mb-5">Brand Standards v1.0</p>
+              <h1 className="text-5xl sm:text-6xl lg:text-7xl tracking-tight leading-[1.05]">
+                Idyll<br />
+                <span className="text-[#FF8156]">Productions</span>
+              </h1>
+              <p className="mt-6 text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl">
+                A premium, modern design framework & philosophical foundation representing clarity, reliability, and clean creative systems.
+              </p>
+              <button
+                onClick={() => handleScrollTo('intro')}
+                className="mt-9 h-12 px-6 bg-[#111111] text-white text-base font-medium hover:bg-[#FF8156] transition-colors inline-flex items-center gap-2"
+              >
+                Explore Brand Book
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </section>
+
+            {/* 01 Pronunciation */}
+            <section id="intro" className={`brand-section scroll-mt-28 border-b ${LINE}`}>
+              <SectionHead num="01" title="Pronunciation & Meaning" />
+              <div className={`border-t ${LINE} ${PAD} flex items-center justify-between gap-6`}>
+                <div>
+                  <p className="text-base text-slate-500">How to say it</p>
+                  <p className="mt-2 text-3xl sm:text-4xl tracking-tight text-[#FF8156]">Idyll Productions</p>
+                  <p className="mt-3 text-base sm:text-lg text-slate-600">
+                    Pronounced <span className="text-slate-900 font-medium">"EYE-dull Productions"</span>
+                  </p>
+                </div>
+                <button
+                  onClick={handleSpeak}
+                  aria-label={isPlaying ? 'Stop' : 'Hear how to say Idyll Productions'}
+                  className={`h-14 w-14 sm:h-16 sm:w-16 shrink-0 flex items-center justify-center text-white transition-colors ${
+                    isPlaying ? 'bg-[#FF8156]' : 'bg-[#111111] hover:bg-[#FF8156]'
+                  }`}
+                >
+                  {isPlaying ? (
+                    <span className="flex items-center gap-1">
+                      {[16, 24, 16].map((height, i) => (
+                        <span key={i} className="w-1 bg-white animate-bounce" style={{ height, animationDelay: `${(i + 1) * 0.1}s` }} />
+                      ))}
+                    </span>
+                  ) : (
+                    <Volume2 className="w-6 h-6" />
+                  )}
+                </button>
+              </div>
+              <div className={`border-t ${LINE} grid md:grid-cols-2`}>
+                <div className={`${CELL} border-b md:border-b-0 md:border-r ${LINE}`}>
+                  <h3 className={CELL_TITLE}>Ideal vs. Idyll</h3>
+                  <p className={CELL_TEXT}>
+                    Many people mistakenly read the name as "Ideal Productions." The correct term is <span className="text-slate-900 font-medium">Idyll</span>.
+                  </p>
+                </div>
+                <div className={CELL}>
+                  <h3 className={CELL_TITLE}>What it means</h3>
+                  <p className={CELL_TEXT}>
+                    An idyll is a peaceful, pleasant, and idealized scene or place. This captures our core philosophy: achieving elite-tier, high-impact creative results not through stress and chaotic hustle, but through a calm, highly organized, and dependable creative process.
+                  </p>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* SECTION 02: THE STORY */}
-          <section id="story" className="brand-section scroll-mt-24">
-            <div className="space-y-8">
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#FF8156]">02 / Origin Narrative</span>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Our Narrative & Story</h2>
-              </div>
-
-              <div className="space-y-6 text-base leading-relaxed text-slate-500">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-200 border-2 border-slate-200 flex-shrink-0 flex items-center justify-center text-slate-500 font-bold">
-                    HP
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900 leading-none">Harsh</h4>
-                    <span className="text-xs text-slate-400">Founder & CEO, Idyll Productions</span>
-                  </div>
-                </div>
-
+            {/* 02 Story */}
+            <section id="story" className={`brand-section scroll-mt-28 border-b ${LINE}`}>
+              <SectionHead num="02" title="Our Narrative & Story" />
+              <div className={`border-t ${LINE} ${PAD} space-y-5 text-base sm:text-lg leading-relaxed text-slate-600`}>
                 <p>
-                  Idyll Productions was founded by <strong>Harsh</strong>, who started his journey as a dedicated video editor. Working deep in the trenches on diverse projects, he repeatedly witnessed a core struggle: creators and businesses couldn't find editors who combined artistic talent with absolute execution reliability.
+                  Idyll Productions was founded by <span className="text-slate-900 font-medium">Harsh</span>, who started his journey as a dedicated video editor. Working deep in the trenches on diverse projects, he repeatedly witnessed a core struggle: creators and businesses couldn't find editors who combined artistic talent with absolute execution reliability.
                 </p>
                 <p>
                   Deadlines were frequently missed, quality was inconsistent, and simple communication was shockingly rare. The creative industry was filled with friction.
@@ -440,300 +368,136 @@ const BrandBook: React.FC = () => {
                 <p>
                   Instead of creating another generic freelancing profile or standard video agency, Harsh decided to build a true production partner. He wanted a company backed by robust systems and a dedicated team, capable of delivering high-quality content consistently at scale, while keeping execution stress-free and communications completely transparent.
                 </p>
-                <p className="border-l-4 border-[#FF8156] pl-4 italic text-slate-900 font-medium">
+              </div>
+              <figure className={`border-t ${LINE} ${PAD}`}>
+                <blockquote className="text-xl sm:text-2xl leading-snug tracking-tight text-slate-900">
                   "We believe that the best creative assets are born in environments built on dependability, systems, and mutual respect."
-                </p>
-              </div>
-            </div>
-          </section>
+                </blockquote>
+                <figcaption className="mt-5 text-base text-slate-500">
+                  <span className="text-slate-900 font-medium">Harsh</span>, Founder & CEO, Idyll Productions
+                </figcaption>
+              </figure>
+            </section>
 
-          {/* SECTION 03: CORE VALUES */}
-          <section id="values" className="brand-section scroll-mt-24">
-            <div className="space-y-8">
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#FF8156]">03 / Philosophies</span>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">What We Stand For</h2>
-              </div>
+            {/* 03 Values */}
+            <section id="values" className={`brand-section scroll-mt-28 border-b ${LINE}`}>
+              <SectionHead num="03" title="What We Stand For" />
+              <LineGrid items={VALUES} />
+            </section>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
-                {/* Value 1 */}
-                <div className="p-6 rounded-2xl border bg-white border-slate-200/60 shadow-sm">
-                  <h4 className="font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF8156]" />
-                    Simplicity
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                    We remove complexity. From our logo to our onboarding systems and workflows, we design solutions that are simple, direct, and free of noise.
-                  </p>
-                </div>
-
-                {/* Value 2 */}
-                <div className="p-6 rounded-2xl border bg-white border-slate-200/60 shadow-sm">
-                  <h4 className="font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF8156]" />
-                    Reliability
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                    Creative talent is nothing without dependability. We show up, hit deadlines, and execute consistently. Clients can trust us implicitly.
-                  </p>
-                </div>
-
-                {/* Value 3 */}
-                <div className="p-6 rounded-2xl border bg-white border-slate-200/60 shadow-sm">
-                  <h4 className="font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF8156]" />
-                    Creativity with Purpose
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                    We edit with performance in mind. Visuals should command attention, engage deeply, and convert viewers, rather than just look good on a timeline.
-                  </p>
-                </div>
-
-                {/* Value 4 */}
-                <div className="p-6 rounded-2xl border bg-white border-slate-200/60 shadow-sm">
-                  <h4 className="font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF8156]" />
-                    Smooth Collaboration
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                    We integrate smoothly. By building transparent pipelines, we keep feedback loops tight, clear, and positive.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* SECTION 04: LOGO DESIGN */}
-          <section id="logo" className="brand-section scroll-mt-24">
-            <div className="space-y-8">
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#FF8156]">04 / Visual Asset</span>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Logo Design & Philosophy</h2>
-              </div>
-
-              <p className="text-base leading-relaxed text-slate-500">
+            {/* 04 Logo */}
+            <section id="logo" className={`brand-section scroll-mt-28 border-b ${LINE}`}>
+              <SectionHead num="04" title="Logo Design & Philosophy">
                 The Idyll Productions logo is intentionally minimalist. It represents clarity, focus, and simplicity. By avoiding visual noise and complex geometry, it speaks to our core value: elite creative work doesn't need to shout to be noticed.
-              </p>
-
-              <p className="text-sm text-slate-400 flex items-center gap-2">
+              </SectionHead>
+              <p className={`border-t ${LINE} px-6 md:px-10 py-4 text-base text-slate-500 flex items-center gap-2`}>
                 <Download className="w-4 h-4 text-[#FF8156]" />
                 Click any logo to download it.
               </p>
-
-              {/* Primary Orange Logo Showcase - click to download */}
-              <button
-                onClick={handleDownloadOrangeLogo}
-                className="group relative w-full p-8 sm:p-12 rounded-3xl border text-center flex flex-col items-center justify-center bg-white border-slate-200 shadow-sm transition-all duration-300 hover:scale-[1.01] hover:shadow-xl cursor-pointer overflow-hidden"
-              >
-                {/* Download badge — top-right corner, above everything */}
-                <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5 bg-slate-900 text-white rounded-full px-3 py-1.5 text-xs font-bold shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
-                  <Download className="w-3.5 h-3.5" />
-                  Download PNG
-                </div>
-
-                <span className="text-[10px] font-bold tracking-widest uppercase text-slate-400 mb-6">Primary Brand Identity</span>
-                
-                {/* Dynamic Orange Masked Logo - bigger */}
-                <div className="w-full h-40 relative flex items-center justify-center mb-6">
-                  <div 
-                    style={{
-                      backgroundColor: '#FF8156',
-                      maskImage: `url('https://res.cloudinary.com/dxd79mrse/image/upload/v1781437519/Idyll_Productions_White_jenmwr.png')`,
-                      WebkitMaskImage: `url('https://res.cloudinary.com/dxd79mrse/image/upload/v1781437519/Idyll_Productions_White_jenmwr.png')`,
-                      maskSize: 'contain',
-                      WebkitMaskSize: 'contain',
-                      maskRepeat: 'no-repeat',
-                      WebkitMaskRepeat: 'no-repeat',
-                      maskPosition: 'center',
-                      WebkitMaskPosition: 'center',
-                      width: '100%',
-                      height: '100%'
-                    }}
-                  />
-                </div>
-
-                <span className="text-xs font-semibold text-[#FF8156]">Orange Logo (Primary) — Click to Download</span>
+              <button onClick={handleDownloadOrangeLogo} className={`group w-full border-t ${LINE} hover:bg-slate-50 transition-colors`}>
+                <span
+                  className="block h-64 sm:h-80 w-full"
+                  style={{
+                    backgroundColor: '#FF8156',
+                    WebkitMask: `url('${logos[0].url}') center / contain no-repeat`,
+                    mask: `url('${logos[0].url}') center / contain no-repeat`,
+                  }}
+                />
+                <LogoCaption name="Orange Logo" note="Primary" />
               </button>
-
-              {/* All Logo Variations Grid - click to download */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {logos.map((logo) => (
+              <div className="grid grid-cols-2 lg:grid-cols-3">
+                {logos.map((logo, i) => (
                   <button
                     key={logo.filename}
                     onClick={() => handleDownload(logo.url, logo.filename)}
-                    className={`group relative p-8 rounded-2xl border ${logo.bg} ${logo.border} flex flex-col items-center justify-center gap-5 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl cursor-pointer`}
+                    className={`group border-t ${LINE} ${i % 2 === 0 ? 'border-r' : ''} ${i % 3 === 2 ? 'lg:border-r-0' : 'lg:border-r'} ${logo.bg} transition-colors`}
                   >
-                    {/* Download overlay on hover */}
-                    <div className="absolute inset-0 rounded-2xl bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
-                      <div className="opacity-0 group-hover:opacity-100 transition-all duration-300 bg-white/90 rounded-full px-4 py-2 flex items-center gap-2 shadow-lg">
-                        <Download className="w-4 h-4 text-slate-800" />
-                        <span className="text-xs font-bold text-slate-800">Download</span>
-                      </div>
-                    </div>
-
-                    <span className={`text-[9px] font-bold tracking-widest uppercase ${logo.labelColor} opacity-70`}>{logo.subLabel}</span>
-                    <img 
-                      src={logo.url}
-                      alt={logo.label}
-                      className="h-28 object-contain"
-                    />
-                    <span className={`text-[10px] font-semibold ${logo.labelColor}`}>{logo.label}</span>
+                    <SkeletonImage placeholderWidth={160} src={logo.url} alt={logo.label} className="h-36 sm:h-44 w-full object-contain" />
+                    <LogoCaption name={logo.label} note={logo.subLabel} dark={logo.dark} />
                   </button>
                 ))}
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* SECTION 05: BRAND COLORS */}
-          <section id="colors" className="brand-section scroll-mt-24">
-            <div className="space-y-8">
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#FF8156]">05 / Palette</span>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Approved Colors</h2>
-              </div>
-
-              <p className="text-base leading-relaxed text-slate-500">
+            {/* 05 Colors */}
+            <section id="colors" className={`brand-section scroll-mt-28 border-b ${LINE}`}>
+              <SectionHead num="05" title="Approved Colors">
                 Our color system is built to balance intense creative energy with clean professionalism. It is presented visually to help teams understand pairings naturally.
-              </p>
-
-              {/* Color Swatches Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                {brandColors.map((color) => (
-                  <div key={color.name} className="space-y-3">
-                    <div className={`h-36 w-full rounded-2xl shadow-md border-2 ${color.bg} ${color.border}`} />
-                    <div>
-                      <h5 className="font-bold text-sm text-slate-900">{color.name}</h5>
-                      <p className={`text-xs font-mono font-semibold mt-0.5 ${color.textHex}`}>{color.hex}</p>
-                      <span className="text-xs text-slate-400 mt-1 block">{color.description}</span>
+              </SectionHead>
+              <div className={`grid grid-cols-2 lg:grid-cols-4 border-t ${LINE}`}>
+                {brandColors.map((color, i) => (
+                  <div key={color.name} className={`${LINE} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b lg:border-b-0' : ''} ${i === 1 ? 'lg:border-r' : ''}`}>
+                    <div className={`h-36 sm:h-48 border-b ${LINE}`} style={{ backgroundColor: color.hex }} />
+                    <div className="p-6">
+                      <h3 className={CELL_TITLE}>{color.name}</h3>
+                      <p className="mt-1 text-base tabular-nums text-slate-900">{color.hex}</p>
+                      <p className={CELL_TEXT}>{color.description}</p>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* SECTION 06: TYPOGRAPHY */}
-          <section id="typography" className="brand-section scroll-mt-24">
-            <div className="space-y-8">
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#FF8156]">06 / Font Hierarchy</span>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Typography</h2>
-              </div>
-
-              <p className="text-base leading-relaxed text-slate-500">
-                We use modern, system-integrated fonts that prioritize legibility across platforms while conveying a clean, premium visual layout.
-              </p>
-
-              {/* Typography Preview Cards */}
-              <div className="space-y-6">
-                
-                {/* Heading Font */}
-                <div className="p-6 sm:p-8 rounded-2xl border bg-white border-slate-200/60 shadow-sm">
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-[#FF8156] block mb-3">Headings & Hero Titles</span>
-                  <div className="space-y-2">
-                    <h3 className="text-3xl font-bold tracking-tight">SF Pro Display / Apple System</h3>
-                    <p className="text-xs text-slate-400">Weight: Bold & Extrabold. Kerning: tight tracking (-0.02em).</p>
-                  </div>
-                  <div className="mt-4 pt-4 border-t border-slate-100 text-slate-800">
-                    <span className="text-4xl sm:text-5xl font-extrabold tracking-tight block">
-                      Aa Bb Cc Dd Ee Ff Gg
-                    </span>
-                  </div>
-                </div>
-
-                {/* Body Font */}
-                <div className="p-6 sm:p-8 rounded-2xl border bg-white border-slate-200/60 shadow-sm">
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-[#FF8156] block mb-3">Body & Interface Text</span>
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-medium font-inter">Inter</h3>
-                    <p className="text-xs text-slate-400">Weight: Light, Regular, Medium, Semi-bold. Kerning: Normal.</p>
-                  </div>
-                  <div className="mt-4 pt-4 border-t border-slate-100 text-slate-500">
-                    <p className="text-sm font-inter leading-relaxed">
-                      "Dependability and clean systems enable high-velocity creative outputs. We avoid visual clutter to make sure client content remains the focal point."
-                    </p>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </section>
-
-          {/* SECTION 07: BRAND VOICE */}
-          <section id="voice" className="brand-section scroll-mt-24">
-            <div className="space-y-8">
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#FF8156]">07 / Communication</span>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Brand Voice</h2>
-              </div>
-
-              <div className="space-y-6 text-base leading-relaxed text-slate-500">
-                <p>
-                  At Idyll Productions, we communicate in a manner that is <strong>clear, direct, professional, and approachable</strong>. We avoid complex corporate terminology and unnecessary jargon, choosing instead to present ourselves honestly and directly.
+            {/* 06 Typography */}
+            <section id="typography" className={`brand-section scroll-mt-28 border-b ${LINE}`}>
+              <SectionHead num="06" title="Typography">
+                We use one font everywhere: Figtree. It is clean, friendly and easy to read at any size, and it is free for the whole team to install.
+              </SectionHead>
+              <div className={`border-t ${LINE} ${PAD}`}>
+                <p className="text-5xl sm:text-7xl tracking-tight">Figtree</p>
+                <p className="mt-6 text-xl sm:text-3xl leading-snug text-slate-600 break-words">
+                  ABCDEFGHIJKLMNOPQRSTUVWXYZ
+                  <br />
+                  abcdefghijklmnopqrstuvwxyz
+                  <br />
+                  0123456789 $ & ? !
                 </p>
-                <p>
-                  Our tone of voice should reflect the following coordinates:
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-                  <div className="flex gap-3">
-                    <span className="text-[#FF8156] font-bold text-lg">✓</span>
-                    <div>
-                      <h5 className="font-bold text-slate-900 text-sm">Confident but Humble</h5>
-                      <p className="text-xs text-slate-400 mt-1">We prove our value through execution and dependable results, not boastful pitches.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-3">
-                    <span className="text-[#FF8156] font-bold text-lg">✓</span>
-                    <div>
-                      <h5 className="font-bold text-slate-900 text-sm">Direct & Action-Oriented</h5>
-                      <p className="text-xs text-slate-400 mt-1">We value our clients' time. We keep communications short, clear, and actionable.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-3">
-                    <span className="text-[#FF8156] font-bold text-lg">✓</span>
-                    <div>
-                      <h5 className="font-bold text-slate-900 text-sm">Supportive & Collaborative</h5>
-                      <p className="text-xs text-slate-400 mt-1">We talk as creative partners, maintaining respect, positivity, and patience.</p>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-3">
-                    <span className="text-[#FF8156] font-bold text-lg">✓</span>
-                    <div>
-                      <h5 className="font-bold text-slate-900 text-sm">Systemized & Structured</h5>
-                      <p className="text-xs text-slate-400 mt-1">Even in conversation, we show organization, keeping feedback clear and timelines explicit.</p>
-                    </div>
-                  </div>
+                <a
+                  href="https://fonts.google.com/specimen/Figtree"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-8 inline-flex items-center gap-2 text-base font-medium text-slate-900 underline underline-offset-4 hover:text-[#FF8156]"
+                >
+                  <Download className="w-4 h-4" />
+                  Get Figtree
+                </a>
+              </div>
+              <div className={`border-t ${LINE} grid md:grid-cols-2`}>
+                <div className={`${CELL} border-b md:border-b-0 md:border-r ${LINE}`}>
+                  <p className="text-base text-slate-500">Headings</p>
+                  <p className="mt-4 text-3xl sm:text-4xl leading-tight" style={{ letterSpacing: '-0.03em' }}>We edit quietly, so your story speaks loudly.</p>
+                  <p className={CELL_TEXT}>Regular (400), letter spacing -3%. Never bold.</p>
+                </div>
+                <div className={CELL}>
+                  <p className="text-base text-slate-500">Body text and buttons</p>
+                  <p className="mt-4 text-lg leading-relaxed">
+                    Good editing goes unnoticed. People just <span className="font-medium">keep watching</span>.
+                  </p>
+                  <p className={CELL_TEXT}>Regular (400) for text, Medium (500) for buttons and key words. Normal letter spacing.</p>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* SECTION 08: CLOSING */}
-          <section id="closing" className="brand-section scroll-mt-24">
-            <div className="p-8 sm:p-12 rounded-3xl border text-center relative overflow-hidden bg-white border-slate-200 shadow-md">
-              <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-[#FF8156]/5 rounded-full blur-3xl" />
-              
-              <div className="space-y-6 relative z-10">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#FF8156]">08 / Conclusion</span>
-                <h3 className="text-3xl font-extrabold tracking-tight">Creating Idylls in Content Creation</h3>
-                <p className="text-slate-500 leading-relaxed max-w-xl mx-auto text-sm sm:text-base">
-                  Idyll Productions exists to make content creation simpler, more reliable, and more enjoyable for brands and creators. By combining creative direction, organized systems, and dependable execution, we help our partners consistently produce elite content without the friction.
-                </p>
+            {/* 07 Voice */}
+            <section id="voice" className={`brand-section scroll-mt-28 border-b ${LINE}`}>
+              <SectionHead num="07" title="Brand Voice">
+                At Idyll Productions, we communicate in a manner that is clear, direct, professional, and approachable. We avoid complex corporate terminology and unnecessary jargon, choosing instead to present ourselves honestly and directly.
+              </SectionHead>
+              <LineGrid items={VOICE} />
+            </section>
 
-                <div className="pt-6 border-t border-slate-100 max-w-sm mx-auto flex items-center justify-between text-xs text-slate-400">
-                  <span>© 2026 Idyll Productions</span>
-                  <span>Made by Idyll Studio</span>
-                </div>
+            {/* 08 Closing */}
+            <section id="closing" className="brand-section scroll-mt-28">
+              <SectionHead num="08" title="Creating Idylls in Content Creation">
+                Idyll Productions exists to make content creation simpler, more reliable, and more enjoyable for brands and creators. By combining creative direction, organized systems, and dependable execution, we help our partners consistently produce elite content without the friction.
+              </SectionHead>
+              <div className={`border-t ${LINE} px-6 md:px-10 py-5 flex flex-wrap justify-between gap-2 text-sm text-slate-500`}>
+                <span>© 2027 Idyll Productions</span>
+                <span>Made by Idyll Studio</span>
               </div>
-            </div>
-          </section>
-
-        </main>
+            </section>
+          </main>
+        </div>
       </div>
     </div>
   );

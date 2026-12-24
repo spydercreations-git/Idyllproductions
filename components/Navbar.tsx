@@ -1,51 +1,45 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Sparkles, Zap, Film, Laptop, Gamepad2, Music } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import GlassSurface from './GlassSurface';
 
 const workCategories = [
   {
     title: 'UGC Video Ads',
-    desc: 'High-converting creator & brand ad edits for TikTok & Meta',
+    desc: 'Creator ads for TikTok and Meta',
     category: 'UGC',
     path: '/category/ugc',
-    icon: <Sparkles className="w-4 h-4" />,
   },
   {
     title: 'Short-Form Content',
-    desc: 'Scroll-stopping Reels, Shorts & TikToks built for retention',
+    desc: 'Reels, Shorts and TikToks',
     category: 'Short-Form Content',
     path: '/category/short-form-content',
-    icon: <Zap className="w-4 h-4" />,
   },
   {
     title: 'Long-Form Video',
-    desc: 'YouTube & storytelling edits crafted for high watch time',
+    desc: 'YouTube and storytelling edits',
     category: 'Long-Form',
     path: '/category/long-form',
-    icon: <Film className="w-4 h-4" />,
   },
   {
     title: 'SaaS & Tech Videos',
-    desc: 'Product demos, explainers & software feature walkthroughs',
+    desc: 'Product demos and explainers',
     category: 'SaaS & Tech Videos',
     path: '/category/saas-tech-videos',
-    icon: <Laptop className="w-4 h-4" />,
   },
   {
     title: 'Gaming Content',
-    desc: 'Fast, energetic edits and viral stream highlights',
+    desc: 'Fast edits and stream highlights',
     category: 'Gaming Content',
     path: '/category/gaming-content',
-    icon: <Gamepad2 className="w-4 h-4" />,
   },
   {
     title: 'Rhythmic Montage',
-    desc: 'Cinematic edits with dynamic beats, motion & color grading',
+    desc: 'Cinematic edits cut to the beat',
     category: 'Rhythmic Montage',
     path: '/category/rhythmic-montage',
-    icon: <Music className="w-4 h-4" />,
   },
 ];
 
@@ -56,9 +50,11 @@ const Navbar: React.FC = () => {
   const dropdownTimerRef = useRef<NodeJS.Timeout | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const currentPath = location.pathname.replace(/\/+$/, '') || '/';
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -102,20 +98,7 @@ const Navbar: React.FC = () => {
 
   const handleServicesClick = () => {
     setMobileMenuOpen(false);
-    if (location.pathname === '/') {
-      document.getElementById('our-services')?.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'start' 
-      });
-    } else {
-      navigate('/');
-      setTimeout(() => {
-        document.getElementById('our-services')?.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'start' 
-        });
-      }, 100);
-    }
+    navigate('/services');
   };
 
   const handleHomeClick = () => {
@@ -133,19 +116,13 @@ const Navbar: React.FC = () => {
   const handleWorkClick = () => {
     setMobileMenuOpen(false);
     setIsWorkDropdownOpen(false);
-    if (location.pathname === '/') {
+    if (currentPath === '/work') {
       document.getElementById('our-work')?.scrollIntoView({ 
         behavior: 'smooth', 
         block: 'start' 
       });
     } else {
-      navigate('/');
-      setTimeout(() => {
-        document.getElementById('our-work')?.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'start' 
-        });
-      }, 100);
+      navigate('/work');
     }
   };
 
@@ -160,16 +137,16 @@ const Navbar: React.FC = () => {
   };
 
   const isLinkActive = (linkPath: string) => {
-    if (linkPath.startsWith('/')) {
-      return location.pathname === linkPath;
-    }
-    return location.pathname === '/' && location.hash === linkPath;
+    if (linkPath === '/work' && currentPath.startsWith('/category/')) return true;
+    if (linkPath === '/formats' && currentPath.startsWith('/formats/')) return true;
+    return currentPath === linkPath;
   };
 
   const navLinks: Array<{ name: string; path: string; onClick?: () => void }> = [
     { name: 'Home', path: '/', onClick: handleHomeClick },
-    { name: 'Work', path: '#work', onClick: handleWorkClick },
-    { name: 'Services', path: '#services', onClick: handleServicesClick },
+    { name: 'Work', path: '/work', onClick: handleWorkClick },
+    { name: 'Formats', path: '/formats' },
+    { name: 'Services', path: '/services', onClick: handleServicesClick },
     { name: 'About', path: '/about', onClick: handleAboutClick },
     { name: 'Contact', path: '/contact', onClick: handleContactClick },
   ];
@@ -185,6 +162,7 @@ const Navbar: React.FC = () => {
         distortionScale={-200}
         brightness={110}
         opacity={1}
+        solid={scrolled}
       >
         <div className="flex justify-between items-center py-2 md:py-2">
           {/* Logo */}
@@ -213,13 +191,13 @@ const Navbar: React.FC = () => {
             </div>
           </button>
           
-          <div className="hidden md:flex items-center gap-8 lg:gap-10">
+          <div className="hidden md:flex items-center gap-6 lg:gap-10">
             {navLinks.map((link) => {
               if (link.name === 'Work') {
                 return (
                   <div
                     key={link.path}
-                    className="relative"
+                    className="relative flex items-center"
                     onMouseEnter={handleWorkMouseEnter}
                     onMouseLeave={handleWorkMouseLeave}
                   >
@@ -243,103 +221,41 @@ const Navbar: React.FC = () => {
                     </button>
 
                     {/* Invisible hover bridge to eliminate gap flickers */}
-                    <div className="absolute top-full left-0 right-0 h-4 bg-transparent pointer-events-auto" />
+                    <div className="absolute top-full left-0 right-0 h-8 bg-transparent pointer-events-auto" />
 
                     {/* Buttery Smooth Dropdown Menu */}
                     <div
-                      className={`absolute top-full left-1/2 -translate-x-[36%] pt-3 z-50 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      className={`absolute top-full left-1/2 -translate-x-[36%] pt-[30px] z-50 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                         isWorkDropdownOpen
                           ? 'opacity-100 translate-y-0 pointer-events-auto visible'
                           : 'opacity-0 -translate-y-2 pointer-events-none invisible'
                       }`}
                     >
-                      <div
-                        className="w-[740px] rounded-[8px] border border-slate-200 shadow-[0_20px_50px_rgba(0,0,0,0.14),0_0_1px_rgba(0,0,0,0.08)] overflow-hidden"
-                        style={{
-                          backgroundColor: '#ffffff',
-                          opacity: 1,
-                          isolation: 'isolate',
-                        }}
-                      >
-                        {/* 3-Column Grid */}
-                        <div
-                          className="grid grid-cols-3 divide-x divide-slate-100 p-4 gap-2"
-                          style={{ backgroundColor: '#ffffff' }}
-                        >
-                          {/* Column 1 */}
-                          <div className="flex flex-col gap-1 pr-2">
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1">Performance & Ads</span>
-                            {workCategories.slice(0, 2).map((item) => (
+                      <div className="w-[720px] rounded-[8px] border border-slate-200 bg-white overflow-hidden">
+                        {/* Even grid; the 1px gaps show through as thin lines */}
+                        <div className="grid grid-cols-3 gap-px bg-slate-100">
+                          {workCategories.map((item) => {
+                            const active = currentPath === item.path;
+                            return (
                               <button
                                 key={item.category}
                                 type="button"
                                 onClick={() => handleCategoryClick(item.category, item.path)}
-                                className="w-full text-left p-2.5 rounded-[8px] hover:bg-slate-50 transition-all duration-200 group/item flex items-start gap-3 cursor-pointer"
+                                className="text-left px-6 py-5 bg-white hover:bg-[#fffaf7] transition-colors duration-200 group/item cursor-pointer"
                               >
-                                <div className="w-8 h-8 rounded-[8px] bg-[#fff1ec] text-[#FF8156] flex items-center justify-center shrink-0 group-hover/item:bg-[#FF8156] group-hover/item:text-white transition-all duration-200 mt-0.5">
-                                  {item.icon}
-                                </div>
-                                <div>
-                                  <div className="text-sm font-semibold text-slate-900 group-hover/item:text-[#FF8156] transition-colors leading-snug">
-                                    {item.title}
-                                  </div>
-                                  <p className="text-xs text-slate-500 leading-snug mt-0.5">
-                                    {item.desc}
-                                  </p>
-                                </div>
+                                <span
+                                  className={`block text-[15px] font-medium leading-snug transition-colors duration-200 group-hover/item:text-[#FF8156] ${
+                                    active ? 'text-[#FF8156]' : 'text-slate-900'
+                                  }`}
+                                >
+                                  {item.title}
+                                </span>
+                                <span className="block text-[13px] text-slate-500 leading-snug mt-1 whitespace-nowrap">
+                                  {item.desc}
+                                </span>
                               </button>
-                            ))}
-                          </div>
-
-                          {/* Column 2 */}
-                          <div className="flex flex-col gap-1 px-2">
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1">Narrative & Tech</span>
-                            {workCategories.slice(2, 4).map((item) => (
-                              <button
-                                key={item.category}
-                                type="button"
-                                onClick={() => handleCategoryClick(item.category, item.path)}
-                                className="w-full text-left p-2.5 rounded-[8px] hover:bg-slate-50 transition-all duration-200 group/item flex items-start gap-3 cursor-pointer"
-                              >
-                                <div className="w-8 h-8 rounded-[8px] bg-[#fff1ec] text-[#FF8156] flex items-center justify-center shrink-0 group-hover/item:bg-[#FF8156] group-hover/item:text-white transition-all duration-200 mt-0.5">
-                                  {item.icon}
-                                </div>
-                                <div>
-                                  <div className="text-sm font-semibold text-slate-900 group-hover/item:text-[#FF8156] transition-colors leading-snug">
-                                    {item.title}
-                                  </div>
-                                  <p className="text-xs text-slate-500 leading-snug mt-0.5">
-                                    {item.desc}
-                                  </p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-
-                          {/* Column 3 */}
-                          <div className="flex flex-col gap-1 pl-2">
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1">Creative & Motion</span>
-                            {workCategories.slice(4, 6).map((item) => (
-                              <button
-                                key={item.category}
-                                type="button"
-                                onClick={() => handleCategoryClick(item.category, item.path)}
-                                className="w-full text-left p-2.5 rounded-[8px] hover:bg-slate-50 transition-all duration-200 group/item flex items-start gap-3 cursor-pointer"
-                              >
-                                <div className="w-8 h-8 rounded-[8px] bg-[#fff1ec] text-[#FF8156] flex items-center justify-center shrink-0 group-hover/item:bg-[#FF8156] group-hover/item:text-white transition-all duration-200 mt-0.5">
-                                  {item.icon}
-                                </div>
-                                <div>
-                                  <div className="text-sm font-semibold text-slate-900 group-hover/item:text-[#FF8156] transition-colors leading-snug">
-                                    {item.title}
-                                  </div>
-                                  <p className="text-xs text-slate-500 leading-snug mt-0.5">
-                                    {item.desc}
-                                  </p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>

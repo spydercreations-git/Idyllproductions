@@ -1,0 +1,156 @@
+.process {
+  --move: cubic-bezier(0.65, 0, 0.15, 1);
+  --raw: saturate(0.5) contrast(0.84) brightness(1.05);
+  --graded: saturate(1.12) contrast(1.05);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 72px;
+  align-items: center;
+}
+
+.process-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+}
+
+.process-stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Shots: the same six elements travel through every step */
+.process .shot {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e8eaee;
+  transition: left 0.95s var(--move), top 0.95s var(--move), width 0.95s var(--move), height 0.95s var(--move),
+    opacity 0.45s ease, transform 0.95s var(--move);
+}
+.process .shot video { filter: var(--raw); transition: filter 0.8s ease 0.6s; }
+.process:not([data-arrived]) .shot { opacity: 0; transform: translateY(24px); }
+.process .shot.gone { opacity: 0; transform: scale(0.92); }
+
+.process .role {
+  position: absolute;
+  left: 4%;
+  bottom: 6%;
+  color: #fff;
+  background: #111;
+  padding: 0.4em 0.6em 0.45em;
+  border-radius: 4px;
+  font-size: clamp(13px, 2.9cqw, 22px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.process[data-step='2'] .role { opacity: 1; transition: opacity 0.5s ease 0.85s; }
+
+/* On the timeline */
+.process[data-step='3'] .shot { border-radius: 3px; }
+.process[data-step='3'] .shot video { object-position: 50% 12%; }
+.process[data-step='3'] .shot video { filter: var(--graded); }
+.process[data-step='3'] .shot:not(.gone) { opacity: 0.45; }
+.process[data-step='3'] .shot.live { opacity: 1; }
+
+/* The edit */
+.process .view,
+.process .copy {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 8px;
+  opacity: 0;
+  transition: left 0.95s var(--move), top 0.95s var(--move), width 0.95s var(--move), height 0.95s var(--move), opacity 0.3s ease;
+}
+.process .view { z-index: 2; }
+.process .copy { z-index: 1; }
+.process .view video,
+.process .copy video { filter: var(--graded); }
+.process[data-step='3'] .view { opacity: 1; transition: opacity 0.5s ease 0.55s; }
+.process[data-step='4'] .view,
+.process[data-step='4'] .copy { opacity: 1; }
+
+/* Colour grade sweeps across the first shot */
+.process .view .ungraded {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: var(--raw);
+  backdrop-filter: var(--raw);
+  clip-path: inset(0 0 0 100%);
+}
+.process[data-step='3'] .view .ungraded { animation: process-grade 1.1s var(--move) 1s both; }
+@keyframes process-grade {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+
+.process .playhead-track {
+  position: absolute;
+  inset: 80% 0 -2% 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+.process[data-step='3'] .playhead-track { opacity: 1; transition: opacity 0.3s ease 1.1s; }
+.process .head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #ff8156; }
+.process .head::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 10px;
+  height: 9px;
+  background: #ff8156;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.process .format {
+  position: absolute;
+  top: 91%;
+  font-size: clamp(12px, 2cqw, 15px);
+  font-weight: 500;
+  color: #475569;
+  opacity: 0;
+}
+.process[data-step='4'] .format { opacity: 1; transition: opacity 0.4s ease; }
+
+/* Steps */
+.process-steps { list-style: none; margin: 0; padding: 0; }
+.process-steps button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 18px 0 18px 26px;
+  text-align: left;
+  cursor: pointer;
+}
+.process-steps .track { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #e8ebf0; }
+.process-steps .track i { position: absolute; inset: 0; background: #ff8156; transform: scaleY(0); transform-origin: top; }
+.process-steps .title {
+  display: block;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #64748b;
+  transition: color 0.4s ease;
+}
+.process-steps .text { display: block; margin-top: 6px; font-size: 16px; line-height: 1.5; color: #64748b; }
+.process-steps button:hover .title,
+.process-steps [aria-current] .title { color: #0f172a; }
+.process-steps button:focus-visible { outline: 2px solid #ff8156; outline-offset: 2px; }
+
+@media (max-width: 1023px) {
+  .process { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process *, .process *::before { transition: none !important; animation: none !important; }
+}

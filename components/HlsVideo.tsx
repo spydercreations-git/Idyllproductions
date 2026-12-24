@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Hls from 'hls.js';
+import { SkeletonFill } from './Skeleton';
 
 // ─── HlsVideo ─────────────────────────────────────────────────────────────────
 // Plain native <video> powered by hls.js.
@@ -26,13 +27,14 @@ const HlsVideo: React.FC<HlsVideoProps> = ({
   loop = true,
   objectFit = 'cover',
   zoom = 1,
-  poster = '/hero-bg.webp',
+  poster,
   onVideoRef,
   onPlaying,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [hasFrame, setHasFrame] = useState(false);
 
   // Lazy load video when entering viewport; pause when offscreen
   useEffect(() => {
@@ -126,6 +128,21 @@ const HlsVideo: React.FC<HlsVideoProps> = ({
     }
   }, [muted]);
 
+  // Keep the skeleton up until the first frame can be shown
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    setHasFrame(false);
+    const markReady = () => setHasFrame(true);
+    video.addEventListener('loadeddata', markReady);
+    video.addEventListener('playing', markReady);
+    return () => {
+      video.removeEventListener('loadeddata', markReady);
+      video.removeEventListener('playing', markReady);
+    };
+  }, [src]);
+
   // Notify parent when video actually starts rendering frames
   useEffect(() => {
     const video = videoRef.current;
@@ -151,6 +168,7 @@ const HlsVideo: React.FC<HlsVideoProps> = ({
   }, [onPlaying]);
 
   return (
+    <>
     <video
       ref={videoRef}
       className={className}
@@ -170,6 +188,8 @@ const HlsVideo: React.FC<HlsVideoProps> = ({
       autoPlay={isVisible}
       preload={isVisible ? 'auto' : 'none'}
     />
+    {!poster && !hasFrame && <SkeletonFill />}
+    </>
   );
 };
 

@@ -31,13 +31,6 @@
   status = 200
   force = true
 
-# Proxy Resend API requests to avoid CORS
-[[redirects]]
-  from = "/api/resend/*"
-  to = "https://api.resend.com/:splat"
-  status = 200
-  force = true
-
 # Custom 404 fallback for URLs that do not exist (returns 404 HTTP status)
 [[redirects]]
   from = "/*"

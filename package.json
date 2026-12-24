@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@netlify/blobs": "^10.0.0",
     "@videojs/react": "^10.0.0-beta.23",
     "clsx": "^2.1.1",
     "firebase": "^12.10.0",

@@ -2,6 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Check, Send, User, MapPin, Briefcase, HelpCircle, FileText, Phone, ArrowLeft } from 'lucide-react';
+import { sendForm } from '../utils/sendForm';
+import { BotTrap, SendError } from '../components/FormExtras';
 
 interface ApplicationFormData {
   name: string;
@@ -34,6 +36,8 @@ const ApplyEditorPage: React.FC = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+  const [website, setWebsite] = useState(''); // bot trap
 
   // Computed age number for validation
   const ageNum = formData.age ? parseInt(formData.age, 10) : null;
@@ -49,82 +53,6 @@ const ApplyEditorPage: React.FC = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const sendEmails = async () => {
-    const formattedDate = new Date().toLocaleDateString('en-US', {
-      month: 'short', day: 'numeric', year: 'numeric'
-    });
-
-    const adminHtml = `
-      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
-        <h2 style="color: #FF8156; border-bottom: 2px solid #FF8156; padding-bottom: 10px;">New Work Application</h2>
-        <p>A new candidate has submitted an application to work at Idyll Productions:</p>
-        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee; width: 40%;">Name:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.name}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Email:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.email}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Phone:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.phone}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Age:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.age}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Gender:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.gender}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Country:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.country}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Lives in:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.location}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Role Wanted:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.whatYouDo}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">How they found Idyll:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.howYouKnow}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee;">Hiring Preference:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${formData.workPreference}</td></tr>
-          <tr><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #eee; vertical-align: top;">Experience:</td><td style="padding: 8px; border-bottom: 1px solid #eee; white-space: pre-wrap;">${formData.experience}</td></tr>
-        </table>
-      </div>
-    `;
-
-    const applicantHtml = `
-      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px 20px; background-color: #ffffff;">
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-          <tr>
-            <td style="vertical-align: middle;"><span style="font-size: 26px; font-weight: bold; color: #000000; letter-spacing: -0.5px;">Idyll<sup style="font-size: 16px; margin-left: 2px; color: #000000;">↗</sup></span></td>
-            <td style="text-align: right; vertical-align: middle; color: #888888; font-size: 14px;">${formattedDate}</td>
-          </tr>
-        </table>
-        <hr style="border: 0; border-top: 1px solid #EAEAEA; margin-bottom: 30px;" />
-        <div style="border-left: 4px solid #FF8156; padding-left: 16px; margin-bottom: 30px;">
-          <h1 style="font-size: 24px; font-weight: bold; color: #111111; margin: 0; line-height: 1.2;">Application Received</h1>
-        </div>
-        <div style="font-size: 16px; line-height: 1.6; color: #444444; margin-bottom: 40px;">
-          <p style="margin-top: 0; margin-bottom: 20px;">Hi ${formData.name},</p>
-          <p style="margin-bottom: 20px;">Thank you for applying to work at Idyll Productions!</p>
-          <p style="margin-bottom: 20px; font-weight: 500; color: #111111;">We will review your info and contact you if we need you.</p>
-          <p style="margin-bottom: 20px;">If we find a match between your background and our active roles, we will reach out directly to set up an interview.</p>
-          <p style="margin-bottom: 0; color: #555555;">Best regards,<br />Idyll Productions Team</p>
-        </div>
-        <table style="width: 100%; border-collapse: collapse; background-color: #FFF2EE; border-top: 3px solid #FF8156; padding: 16px 20px;">
-          <tr>
-            <td style="padding: 16px 20px;">
-              <span style="color: #555555; font-size: 12px;">This email was generated by the Idyll Productions Work With Us Portal.<br />
-              <span style="color: #888888;">© 2026 Idyll Productions. All rights reserved.</span></span>
-            </td>
-          </tr>
-        </table>
-      </div>
-    `;
-
-    const resendApiKey = import.meta.env.VITE_RESEND_API_KEY || '';
-
-    try {
-      const r1 = await fetch('/api/resend/emails', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: 'Idyll Productions <info@idyllproductions.work>', to: ['harsh@idyllproductions.com'], subject: `New Work Application: ${formData.name}`, html: adminHtml })
-      });
-      if (!r1.ok) console.error('Admin email error:', await r1.text());
-    } catch (e) { console.error('Failed to send admin email:', e); }
-
-    try {
-      const r2 = await fetch('/api/resend/emails', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: 'Idyll Productions <info@idyllproductions.work>', to: [formData.email], subject: 'Thank you for your application — Idyll Productions', html: applicantHtml })
-      });
-      if (!r2.ok) console.error('Applicant email error:', await r2.text());
-    } catch (e) { console.error('Failed to send applicant email:', e); }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.phone || !formData.age || !formData.experience) {
@@ -136,8 +64,17 @@ const ApplyEditorPage: React.FC = () => {
       return;
     }
     setIsSubmitting(true);
-    await sendEmails();
+    setHasFailed(false);
+    const sent = await sendForm('apply', {
+      ...formData,
+      workPreference: isYoungAdult ? 'Freelance' : formData.workPreference,
+      website,
+    });
     setIsSubmitting(false);
+    if (!sent) {
+      setHasFailed(true);
+      return;
+    }
     setIsSubmitted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -145,7 +82,7 @@ const ApplyEditorPage: React.FC = () => {
   // ── Thank-you screen ──
   if (isSubmitted) {
     return (
-      <div className="bg-white min-h-screen relative text-slate-800 flex items-center justify-center px-4 pt-32 pb-16" style={{ fontFamily: 'Inter, sans-serif' }}>
+      <div className="bg-white min-h-screen relative text-slate-800 flex items-center justify-center px-4 pt-32 pb-16" style={{ fontFamily: 'Figtree, sans-serif' }}>
         <div className="absolute top-0 left-0 right-0 h-[85vh] pointer-events-none" style={{
           zIndex: 1,
           backgroundImage: `radial-gradient(circle, rgba(0,0,0,0.10) 1.2px, transparent 1.2px)`,
@@ -176,7 +113,7 @@ const ApplyEditorPage: React.FC = () => {
 
   // ── Main form ──
   return (
-    <div className="bg-white min-h-screen relative text-slate-800" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="bg-white min-h-screen relative text-slate-800" style={{ fontFamily: 'Figtree, sans-serif' }}>
       {/* Dot pattern background */}
       <div className="absolute top-0 left-0 right-0 h-[85vh] pointer-events-none" style={{
         zIndex: 1,
@@ -198,12 +135,7 @@ const ApplyEditorPage: React.FC = () => {
 
         {/* Page Header */}
         <div className="text-center mb-12 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-3 px-6 py-2 bg-slate-50 border border-slate-200/60 rounded-full mb-6 shadow-sm">
-            <span className="w-2.5 h-2.5 rounded-full animate-pulse bg-gradient-to-r from-[#FF8156] to-[#FF8C00]"></span>
-            <span className="text-slate-700 font-semibold text-xs sm:text-sm uppercase tracking-wider">
-              Work at Idyll Productions
-            </span>
-          </div>
+          <p className="font-inter text-sm sm:text-base font-medium text-slate-500 mb-4">Work at Idyll Productions</p>
           <h1 className="font-sf-pro text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900 leading-[1.1] mb-6">
             Work at{' '}
             <span className="bg-gradient-to-r from-[#FF8156] via-[#FF8C00] to-[#E8650A] text-transparent bg-clip-text">Idyll Productions</span>
@@ -381,6 +313,9 @@ const ApplyEditorPage: React.FC = () => {
                 className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:border-[#FF8156] focus:ring-1 focus:ring-[#FF8156] focus:outline-none transition-all duration-200 text-sm resize-none"
               />
             </div>
+
+            <BotTrap value={website} onChange={setWebsite} />
+            {hasFailed && <SendError email="careers@idyllproductions.com" />}
 
             {/* Submit */}
             <button

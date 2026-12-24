@@ -125,7 +125,7 @@ export const ScrollTextReveal: React.FC = () => {
           className="flex flex-col gap-14 sm:gap-20 md:gap-28 lg:gap-32 text-center items-center font-inter-tight font-bold tracking-tight text-2xl sm:text-3xl md:text-4xl lg:text-[42px] xl:text-[46px] leading-[1.26] sm:leading-[1.22] md:leading-[1.18]"
           style={{
             fontFamily:
-              "'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+              "'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
           }}
         >
           {lines.map((line, index) => {

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { DemoCursor, centreOf, cursorAt, drawCursor } from './DemoCursor';
 
 interface ClipDef {
   t: string;
@@ -10,14 +11,15 @@ interface ClipDef {
 }
 
 const RAW_CLIPS = [
-  { t: 'Hook', w: 13, k: 1 },
-  { t: 'um, so…', w: 8, k: 0 },
-  { t: 'Problem', w: 15, k: 1 },
-  { t: 'dead air', w: 9, k: 0 },
-  { t: 'Demo', w: 19, k: 1 },
-  { t: 'retake', w: 10, k: 0 },
-  { t: 'Payoff', w: 14, k: 1 },
-  { t: 'ramble', w: 12, k: 0 }
+  // Widths are percentages and must add up to 100. Labels on cut parts stay short so they fit.
+  { t: 'Hook', w: 14, k: 1 },
+  { t: 'um', w: 7, k: 0 },
+  { t: 'Problem', w: 19, k: 1 },
+  { t: 'gap', w: 8, k: 0 },
+  { t: 'Demo', w: 17, k: 1 },
+  { t: 'redo', w: 10, k: 0 },
+  { t: 'Payoff', w: 17, k: 1 },
+  { t: 'uh', w: 8, k: 0 }
 ];
 
 // Precompute deterministic clip bars
@@ -48,6 +50,13 @@ const createClips = (): ClipDef[] => {
 
 const CLIPS = createClips();
 const KEPT_TOTAL = CLIPS.filter(c => c.k).reduce((s, c) => s + c.w, 0);
+// When the cursor clicks each cut part (ms)
+const BAD = CLIPS.filter(c => !c.k);
+const CUT_AT = BAD.map((_, i) => 1000 + i * 900);
+const SWEEP_END = 4200;
+const RESET = 8300;
+const LOOP = 8800;
+
 const RAW = 47;
 const FINAL = Math.round((RAW * KEPT_TOTAL) / 100);
 
@@ -63,6 +72,8 @@ export const TimelineCard = React.forwardRef<HTMLDivElement, TimelineCardProps>(
   ({ isVisibleOnScroll = true }, forwardedRef) => {
     const cardRef = useRef<HTMLDivElement>(null);
     const rowRef = useRef<HTMLDivElement>(null);
+    const vizRef = useRef<HTMLDivElement>(null);
+    const cursorRef = useRef<HTMLDivElement>(null);
     const headRef = useRef<HTMLDivElement>(null);
     const stateRef = useRef<HTMLSpanElement>(null);
     const cutsRef = useRef<HTMLSpanElement>(null);
@@ -89,37 +100,60 @@ export const TimelineCard = React.forwardRef<HTMLDivElement, TimelineCardProps>(
       let cuts = 0;
       let fade = 1;
 
-      if (t < 2400) {
-        x = (t / 2400) * 100;
-      } else if (t < 3300) {
+      // Cursor path: visit every bad part, then point at the "Final cut" label, then go home
+      const viz = vizRef.current;
+      const row = rowRef.current;
+      let cursorPct = 0;
+      if (viz && row) {
+        const box = viz.getBoundingClientRect();
+        const r = row.getBoundingClientRect();
+        const left = r.left - box.left;
+        const y = r.top - box.top + 24;
+        const chip = centreOf(stateRef.current, viz);
+        const home = { x: left + r.width * 0.02, y: y + 10 };
+        const stops = [
+          { t: 0, ...home },
+          ...BAD.map((c, i) => ({ t: CUT_AT[i], x: left + (r.width * (c.start + c.w / 2)) / 100, y, click: true })),
+          { t: 5300, x: chip.x + 22, y: chip.y + 6, click: true },
+          { t: LOOP, ...home }
+        ];
+        const pos = cursorAt(t, stops, 700);
+        cursorPct = clamp((pos.x - left) / r.width) * 100;
+        drawCursor(cursorRef.current, t, pos, stops);
+      }
+
+      if (t < SWEEP_END) {
+        x = cursorPct;
+        head = 1 - clamp((t - SWEEP_END + 200) / 200);
+      } else if (t < 5100) {
         x = 100;
-        p = ease((t - 2400) / 900);
-        head = 1 - clamp((t - 2400) / 200);
-      } else if (t < 5900) {
+        p = ease((t - SWEEP_END) / 900);
+        head = 0;
+      } else if (t < 7700) {
         p = 1;
-        x = ((t - 3300) / 2600) * KEPT_TOTAL;
-        head = clamp((t - 3300) / 200);
+        x = ((t - 5100) / 2600) * KEPT_TOTAL;
+        head = clamp((t - 5100) / 200);
       } else {
         p = 1;
         x = KEPT_TOTAL;
-        fade = 1 - clamp((t - 6300) / 250);
-        if (t > 6550) {
+        fade = 1 - clamp((t - 8050) / 250);
+        if (t > RESET) {
           p = 0;
-          x = 0;
-          fade = clamp((t - 6550) / 250);
+          x = 2;
+          fade = clamp((t - RESET) / 250);
         }
       }
 
-      const sweep = t < 3300;
+      let bad = 0;
       CLIPS.forEach((c, i) => {
         const el = clipRefs.current[i];
         if (!el) return;
         const last = i === CLIPS.length - 1;
         if (c.k) {
           el.style.flex = `0 0 ${c.w}%`;
-          el.style.marginRight = last ? '0' : '3px';
+          el.style.paddingRight = last ? '0' : '3px';
         } else {
-          const isCut = (sweep && x > c.start + c.w / 2) || p > 0;
+          const isCut = t >= CUT_AT[bad++] && t < RESET;
           if (isCut) {
             el.classList.add('cut');
             cuts++;
@@ -127,7 +161,7 @@ export const TimelineCard = React.forwardRef<HTMLDivElement, TimelineCardProps>(
             el.classList.remove('cut');
           }
           el.style.flex = `0 0 ${c.w * (1 - p)}%`;
-          el.style.marginRight = last ? '0' : `${3 * (1 - p)}px`;
+          el.style.paddingRight = last ? '0' : `${3 * (1 - p)}px`;
           el.style.opacity = `${1 - p}`;
         }
       });
@@ -145,7 +179,7 @@ export const TimelineCard = React.forwardRef<HTMLDivElement, TimelineCardProps>(
     };
 
     if (prefersReducedMotion) {
-      renderFrame(4200);
+      renderFrame(6400);
       return;
     }
 
@@ -153,7 +187,6 @@ export const TimelineCard = React.forwardRef<HTMLDivElement, TimelineCardProps>(
     let rafId: number;
     let last = performance.now();
     let currentT = 0;
-    const LOOP = 6800;
 
     const observer = new IntersectionObserver(
       entries => {
@@ -171,11 +204,11 @@ export const TimelineCard = React.forwardRef<HTMLDivElement, TimelineCardProps>(
       observer.observe(cardRef.current);
     }
 
-    renderFrame(4200);
+    renderFrame(0);
 
     const tick = (now: number) => {
       if (isIntersecting) {
-        const dt = Math.min(64, now - last);
+        const dt = Math.max(0, Math.min(64, now - last));
         currentT = (currentT + dt) % LOOP;
         renderFrame(currentT);
       }
@@ -203,20 +236,10 @@ export const TimelineCard = React.forwardRef<HTMLDivElement, TimelineCardProps>(
       }}
     >
       <div
-        className="relative rounded-3xl overflow-hidden group shadow-sm hover:shadow-2xl transition-all duration-500 p-[2px] cursor-pointer h-full"
-        style={{
-          background: 'rgba(255, 107, 52, 0.15)'
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.background = '#FF8156';
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.background = 'rgba(255, 107, 52, 0.15)';
-        }}
-      >
-        <div className="why-card-inner w-full h-full bg-white rounded-[22px] p-6 sm:p-8 flex flex-col justify-between">
+        className="h-full">
+        <div className="why-card-inner w-full h-full flex flex-col justify-between">
           {/* Animation View - Clean Storytelling Timeline */}
-          <div className="why-viz tl" aria-hidden="true">
+          <div ref={vizRef} className="why-viz tl" aria-hidden="true">
             <div className="tl-top">
               <div className="l">
                 <span className="mono">Timeline</span>
@@ -236,7 +259,7 @@ export const TimelineCard = React.forwardRef<HTMLDivElement, TimelineCardProps>(
                     key={c.t + i}
                     ref={el => (clipRefs.current[i] = el)}
                     className={`clip ${c.k ? 'keep' : 'bad'}`}
-                    style={{ flex: `0 0 ${c.w}%`, marginRight: i === CLIPS.length - 1 ? '0' : '3px' }}
+                    style={{ flex: `0 0 ${c.w}%`, paddingRight: i === CLIPS.length - 1 ? '0' : '3px' }}
                   >
                     <div className="clip-v">{c.t}</div>
                     <div className="clip-a">
@@ -253,10 +276,11 @@ export const TimelineCard = React.forwardRef<HTMLDivElement, TimelineCardProps>(
               </div>
               <div className="playhead" ref={headRef} />
             </div>
+            <DemoCursor ref={cursorRef} />
           </div>
 
           <div>
-            <h3 className="font-sf-pro text-2xl sm:text-3xl font-bold text-slate-900 mb-3 tracking-tight">
+            <h3 className="font-sf-pro text-2xl sm:text-3xl font-semibold text-slate-900 mb-3 tracking-tight">
               Clean Storytelling
             </h3>
             <p className="font-sf-pro text-[17px] sm:text-lg text-slate-600 leading-relaxed font-normal">
