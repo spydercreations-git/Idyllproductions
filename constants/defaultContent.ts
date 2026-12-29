@@ -67,12 +67,23 @@ export const SAMPLE_VIDEOS: VideoItem[] = [
   sample('s4', '/process/shirt.mp4', '9:16', '69% 50%', 'James', 'Content Manager', 'Company Four', 'Fast and easy to talk to.'),
 ];
 
-// Empty on purpose: formats are added in the admin panel
+// More formats are added in the admin panel
 export const DEFAULT_FORMATS: Formats = {
   categories: [
     { id: 'talking-head', name: 'Talking head' },
     { id: 'conversation', name: 'Conversation' },
     { id: 'screen-demo', name: 'Screen demo' },
   ],
-  items: [],
+  items: [
+    {
+      id: 'talk-clip-with-cutaways',
+      name: 'Talk clip with cutaways',
+      category: 'talking-head',
+      video: 'https://www.instagram.com/reel/DhgCPbZK4Kr/',
+      shape: '9:16',
+      tags: ['Talking head', 'B roll', 'Screenshots'],
+      description: 'A strong moment from a talk or podcast, with old photos and screenshots cut in as they are mentioned. Good for founder stories.',
+      show: true,
+    },
+  ],
 };

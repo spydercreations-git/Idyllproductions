@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, ChevronDown, Trash2, X } from 'lucide-react';
 import ClickVideo from '../ClickVideo';
-import { posterFor, toVideoUrl, type Shape } from '../../shared/content.mjs';
+import { isInstagram, posterFor, toFormatVideo, toVideoUrl, type Shape } from '../../shared/content.mjs';
 
 export const BUTTON = 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-[4px] text-base font-medium whitespace-nowrap transition-colors disabled:opacity-40 disabled:pointer-events-none';
 export const OUTLINE = `${BUTTON} border border-slate-300 text-slate-900 hover:border-slate-900`;
@@ -144,20 +144,24 @@ export const TagField: React.FC<{ tags: string[]; onChange: (tags: string[]) => 
 };
 
 /** Paste any Bunny link. Shows the still picture at once, so a wrong link is noticed before saving. */
-export const VideoField: React.FC<{ value: string; shape: Shape; onChange: (video: string) => void; onShape?: (shape: Shape) => void; label?: string }> = ({ value, shape, onChange, onShape, label = 'Bunny video link' }) => {
+export const VideoField: React.FC<{ value: string; shape: Shape; onChange: (video: string) => void; onShape?: (shape: Shape) => void; label?: string; instagram?: boolean }> = ({ value, shape, onChange, onShape, label = 'Bunny video link', instagram }) => {
+  const read = instagram ? toFormatVideo : toVideoUrl;
   const id = useId();
   const [text, setText] = useState(value);
   const [playing, setPlaying] = useState(false);
   const [missing, setMissing] = useState(false);
   const pasted = useRef(false);
-  useEffect(() => { setText((before) => (toVideoUrl(before) === value ? before : value)); setMissing(false); setPlaying(false); }, [value]);
-  const wrong = text.trim() !== '' && !toVideoUrl(text);
+  useEffect(() => { setText((before) => (read(before) === value ? before : value)); setMissing(false); setPlaying(false); }, [value]);
+  const wrong = text.trim() !== '' && !read(text);
   const poster = posterFor(value);
 
   return (
     <div className="flex flex-col sm:flex-row gap-4">
       <div className={`relative shrink-0 overflow-hidden rounded-[4px] bg-slate-100 ${shape === '16:9' ? 'w-52 aspect-video' : 'w-28 aspect-[9/16]'}`}>
-        {value && !missing && <ClickVideo src={value} poster={poster} label="Play" playing={playing} onPlay={() => setPlaying(true)} onEnd={() => setPlaying(false)} />}
+        {isInstagram(value) && (
+          <a href={value} target="_blank" rel="noopener noreferrer" className="absolute inset-0 flex items-center justify-center p-2 text-center text-sm text-slate-600 underline underline-offset-4">On Instagram</a>
+        )}
+        {value && !missing && !isInstagram(value) && <ClickVideo src={value} poster={poster} label="Play" playing={playing} onPlay={() => setPlaying(true)} onEnd={() => setPlaying(false)} />}
         {poster && (
           // Finds out if the video exists and whether it is tall or wide
           <img
@@ -180,18 +184,18 @@ export const VideoField: React.FC<{ value: string; shape: Shape; onChange: (vide
           type="text"
           value={text}
           spellCheck={false}
-          placeholder="Paste the link from Bunny"
+          placeholder={instagram ? 'Paste a link from Bunny or Instagram' : 'Paste the link from Bunny'}
           aria-invalid={wrong || missing}
           onFocus={(e) => e.target.select()}
           onChange={(e) => {
             setText(e.target.value);
-            const video = toVideoUrl(e.target.value);
+            const video = read(e.target.value);
             if (video && video !== value) { pasted.current = true; onChange(video); }
             if (!e.target.value.trim()) onChange('');
           }}
           className={`${INPUT} h-11 ${wrong || missing ? '!border-red-600' : ''}`}
         />
-        {wrong && <p role="alert" className="mt-1.5 text-base text-red-700">This is not a Bunny video link. Copy it again from Bunny.</p>}
+        {wrong && <p role="alert" className="mt-1.5 text-base text-red-700">{instagram ? 'This is not a Bunny or Instagram video link.' : 'This is not a Bunny video link. Copy it again from Bunny.'}</p>}
         {missing && !wrong && <p role="alert" className="mt-1.5 text-base text-red-700">Bunny has no video at this link. It may still be processing, or it is in another library.</p>}
       </div>
     </div>

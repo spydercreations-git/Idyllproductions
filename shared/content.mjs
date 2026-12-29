@@ -23,6 +23,16 @@ export function toVideoUrl(input) {
   return /\.(m3u8|mp4)$/i.test(url.pathname) ? url.href : '';
 }
 
+const REEL = /^https:\/\/(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([\w-]{5,40})(?:[/?#]|$)/i;
+
+/** Formats can also show a public Instagram video, in Instagram's own player */
+export function toFormatVideo(input) {
+  const code = String(input ?? '').trim().match(REEL)?.[1];
+  return code ? `https://www.instagram.com/reel/${code}/` : toVideoUrl(input);
+}
+export const isInstagram = (video) => REEL.test(String(video ?? ''));
+export const instagramEmbed = (video) => `${toFormatVideo(video)}embed/`;
+
 /** Bunny makes a still picture for every video */
 export function posterFor(video) {
   const match = String(video ?? '').match(/^(https:\/\/[^/]+\.b-cdn\.net\/[0-9a-f-]{36})\//i);
@@ -89,7 +99,7 @@ export function cleanContent(input) {
       categories,
       items: uniqueIds(
         list(source.formats.items, 300, (item) => {
-          const video = toVideoUrl(item?.video);
+          const video = toFormatVideo(item?.video);
           const name = text(item?.name, 80);
           if (!video || !name) return null;
           return {

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Plus } from 'lucide-react';
-import { EMPTY_CONTENT, WORK_CATEGORIES, slugify, toVideoUrl, type Format, type Formats, type Quote, type SiteContent, type VideoTestimonial, type WorkVideo } from '../shared/content.mjs';
+import { EMPTY_CONTENT, WORK_CATEGORIES, slugify, toFormatVideo, toVideoUrl, type Format, type Formats, type Quote, type SiteContent, type VideoTestimonial, type WorkVideo } from '../shared/content.mjs';
 import { DEFAULT_FORMATS, DEFAULT_QUOTES } from '../constants/defaultContent';
 import { HERO_VIDEO, UGC_VIDEOS, getVideosForCategory } from '../constants/videoConfig';
 import { BUTTON, DARK, Dropdown, ImageField, ORANGE, OUTLINE, RowTools, Switch, TagField, TextField, VideoField, moveItem } from '../components/admin/fields';
@@ -247,7 +247,7 @@ const FormatsEditor: React.FC<SectionProps> = ({ content, edit }) => {
                 <Switch label="Show on the page" checked={item.show} onChange={(show) => change({ show })} />
                 <RowTools name={item.name || 'this format'} index={i} count={items.length} move={(by) => setItems(moveItem(items, i, by))} remove={() => setItems(items.filter((_, n) => n !== i))} />
               </div>
-              <VideoField value={item.video} shape={item.shape} onChange={(video) => change({ video })} onShape={(shape) => change({ shape })} />
+              <VideoField instagram label="Bunny or Instagram link" value={item.video} shape={item.shape} onChange={(video) => change({ video })} onShape={(shape) => change({ shape })} />
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <TextField label="Format name" max={80} value={item.name} onChange={(name) => change({ name })} hint={item.id ? `/formats/${item.id}` : 'The link is made when you save.'} />
                 <Dropdown label="Category" value={item.category} options={options} onChange={(category) => change({ category })} />
@@ -273,7 +273,7 @@ const problemsIn = (content: SiteContent): string[] => {
   for (const [name, items] of Object.entries(content.work)) count(items.filter((item) => !toVideoUrl(item.video)).length, `A video in ${name} has no link`, `videos in ${name} have no link`);
   count((content.videos ?? []).filter((item) => !toVideoUrl(item.video) || !item.name.trim()).length, 'A client video needs a link and a name', 'client videos need a link and a name');
   count((content.quotes ?? []).filter((item) => !item.text.trim() || !item.name.trim()).length, 'A client quote needs a text and a name', 'client quotes need a text and a name');
-  count((content.formats?.items ?? []).filter((item) => !toVideoUrl(item.video) || !item.name.trim()).length, 'A format needs a link and a name', 'formats need a link and a name');
+  count((content.formats?.items ?? []).filter((item) => !toFormatVideo(item.video) || !item.name.trim()).length, 'A format needs a link and a name', 'formats need a link and a name');
   count((content.formats?.categories ?? []).filter((item) => !item.name.trim()).length, 'A category needs a name', 'categories need a name');
   return problems;
 };

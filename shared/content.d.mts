@@ -10,6 +10,9 @@ export interface SiteContent { version: number; hero: string | null; work: Recor
 export const WORK_CATEGORIES: string[];
 export const EMPTY_CONTENT: SiteContent;
 export function toVideoUrl(input: unknown): string;
+export function toFormatVideo(input: unknown): string;
+export function isInstagram(video: unknown): boolean;
+export function instagramEmbed(video: unknown): string;
 export function posterFor(video: unknown): string;
 export function slugify(text: unknown): string;
 export function cleanContent(input: unknown): SiteContent;

@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Link2, Plus } from 'lucide-react';
 import ClickVideo from '../components/ClickVideo';
+import InstagramReel from '../components/InstagramReel';
 import { SkeletonFill } from '../components/Skeleton';
-import { posterFor, type Format } from '../shared/content.mjs';
+import { isInstagram, posterFor, type Format } from '../shared/content.mjs';
 import { DEFAULT_FORMATS } from '../constants/defaultContent';
 import { useSiteContent } from '../hooks/useSiteContent';
 
@@ -58,7 +59,7 @@ const PickButton: React.FC<{ picked: boolean; onClick: () => void }> = ({ picked
   </button>
 );
 
-const Video: React.FC<Pick<CardProps, 'format' | 'playing' | 'setPlaying'>> = ({ format, playing, setPlaying }) => (
+const Video: React.FC<Pick<CardProps, 'format' | 'playing' | 'setPlaying'>> = ({ format, playing, setPlaying }) => isInstagram(format.video) ? <InstagramReel key={format.video} url={format.video} name={format.name} /> : (
   <div className={`relative overflow-hidden rounded-[4px] bg-black ${format.shape === '16:9' ? 'aspect-video' : 'aspect-[9/16]'}`}>
     <ClickVideo
       src={format.video}
@@ -231,7 +232,7 @@ const FormatsPage: React.FC = () => {
               )
             )}
 
-            <div className={formats.length ? 'mt-12 md:mt-16 flex flex-wrap gap-x-5 gap-y-14' : 'mt-10'}>
+            <div className={formats.length ? `mt-12 md:mt-16 flex flex-wrap gap-x-5 gap-y-14 ${visible.length < 4 ? 'justify-center' : ''}` : 'mt-10'}>
               {visible.map((format) => <FormatCard key={format.id} {...card(format)} />)}
             </div>
             {!formats.length && (
