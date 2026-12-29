@@ -112,15 +112,19 @@ const InProgress = () => (
 /** Shown on the list and on every single format, since those links are shared on their own */
 const CreditNotice = () => (
   <aside className="mt-20 border-t border-slate-200 pt-8 grid gap-3 md:grid-cols-[1fr_2fr] md:gap-10">
-    <h2 className="text-xl text-slate-900">About these videos</h2>
-    <p className="text-base leading-relaxed text-slate-600">
-      Some videos on this page were not edited by Idyll Productions. They are here only as examples of a style, and they belong to their owners.
-      If one of them is yours and you want it taken down, email us at{' '}
-      <a href={`mailto:${TAKEDOWN_EMAIL}?subject=Video%20takedown%20request`} className="text-slate-900 underline underline-offset-4 break-words hover:text-[#FF8156] transition-colors">
-        {TAKEDOWN_EMAIL}
-      </a>{' '}
-      with a link to the video, and we will remove it.
-    </p>
+    <h2 className="text-xl text-slate-900">Are you the owner or creator?</h2>
+    <div className="space-y-3 text-base leading-relaxed text-slate-600">
+      <p>
+        Some videos on this page were not edited by Idyll Productions. We show them only as a reference for a style, and they belong to the people who made them.
+      </p>
+      <p>
+        If you own or created one of these videos, we fully respect your work. If you do not want your clip used here as a reference, just email us at{' '}
+        <a href={`mailto:${TAKEDOWN_EMAIL}?subject=Video%20takedown%20request`} className="text-slate-900 underline underline-offset-4 break-words hover:text-[#FF8156] transition-colors">
+          {TAKEDOWN_EMAIL}
+        </a>{' '}
+        with a link to the video, and we will take it down.
+      </p>
+    </div>
   </aside>
 );
 
