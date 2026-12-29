@@ -278,32 +278,69 @@ const problemsIn = (content: SiteContent): string[] => {
   return problems;
 };
 
+const LOGIN_INPUT = 'w-full h-12 px-3 rounded-[4px] border border-slate-300 bg-white text-base placeholder:text-slate-400 focus:border-slate-900 focus:outline-none';
+
+/** Two steps: the email address, then the 10 digit code we send to it */
 const Login: React.FC<{ onDone: () => void }> = ({ onDone }) => {
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+
+  const post = async (body: object) => {
     setBusy(true);
-    setError('');
-    const response = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) }).catch(() => null);
+    setNote('');
+    const response = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
     setBusy(false);
-    if (response?.ok) return onDone();
-    setError(
-      response?.status === 401 ? 'That password is not right.'
+    if (response?.ok) return true;
+    setNote(
+      response?.status === 401 ? 'That code is not right, or it is too old. Copy it again or ask for a new one.'
         : response?.status === 429 ? 'Too many tries. Wait a minute and try again.'
-          : response?.status === 503 ? 'No password is set yet. Add ADMIN_PASSWORD (12 characters or more) in Netlify, then deploy again.'
-            : 'The login did not work. Check your internet and try again.'
+          : response?.status === 503 ? 'Codes cannot be sent yet. Add RESEND_API_KEY in Netlify, then deploy again.'
+            : response?.status === 502 ? 'The email could not be sent. Check in Resend that idyllproductions.com is verified.'
+              : 'This did not work. Check your internet and try again.'
     );
+    return false;
   };
+  const askCode = async () => {
+    setCode('');
+    if (await post({ email })) setStep('code');
+  };
+  const checkCode = async (value: string) => {
+    if (await post({ email, code: value })) onDone();
+  };
+  const typeCode = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, 10);
+    setCode(digits);
+    if (digits.length === 10 && digits !== code && !busy) checkCode(digits);
+  };
+
   return (
-    <form onSubmit={submit} className="max-w-sm mx-auto px-6 pt-[22vh]">
+    <form onSubmit={(e) => { e.preventDefault(); if (step === 'email') askCode(); else checkCode(code); }} className="max-w-sm mx-auto px-6 pt-[22vh]">
       <img src="/logo-orange.png" alt="" className="w-24 h-14 object-cover -ml-1" />
       <h1 className="mt-6 text-4xl tracking-tight">Idyll admin</h1>
-      <label htmlFor="admin-password" className="block mt-8 mb-1.5 text-base text-slate-600">Password</label>
-      <input id="admin-password" type="password" autoComplete="current-password" required autoFocus value={password} onChange={(e) => setPassword(e.target.value)} className="w-full h-11 px-3 rounded-[4px] border border-slate-300 text-base focus:border-slate-900 focus:outline-none" />
-      {error && <p role="alert" className="mt-2 text-base text-red-700">{error}</p>}
-      <button type="submit" disabled={busy} className={`${ORANGE} w-full mt-4`}>{busy ? 'Checking' : 'Log in'}</button>
+      {step === 'email' ? (
+        <>
+          <p className="mt-3 text-base text-slate-600">We send a code to your Idyll email.</p>
+          <label htmlFor="admin-email" className="block mt-8 mb-1.5 text-base text-slate-600">Email</label>
+          <input id="admin-email" type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} className={LOGIN_INPUT} />
+        </>
+      ) : (
+        <>
+          <p className="mt-3 text-base text-slate-600">If {email} has access, a code is on its way. Paste it here. It works for 10 minutes.</p>
+          <label htmlFor="admin-code" className="block mt-8 mb-1.5 text-base text-slate-600">10 digit code</label>
+          <input id="admin-code" key="code" type="text" inputMode="numeric" autoComplete="one-time-code" required autoFocus value={code} onChange={(e) => typeCode(e.target.value)} className={`${LOGIN_INPUT} !text-xl tracking-[0.12em] tabular-nums`} />
+        </>
+      )}
+      {note && <p role="alert" className="mt-2 text-base text-red-700">{note}</p>}
+      <button type="submit" disabled={busy} className={`${ORANGE} w-full !h-12 mt-4`}>{step === 'email' ? (busy ? 'Sending' : 'Send me a code') : busy ? 'Checking' : 'Log in'}</button>
+      {step === 'code' && (
+        <div className="mt-5 flex flex-wrap justify-between gap-3 text-base text-slate-600">
+          <button type="button" disabled={busy} onClick={askCode} className="underline underline-offset-4 hover:text-slate-900">Send a new code</button>
+          <button type="button" disabled={busy} onClick={() => { setStep('email'); setNote(''); }} className="underline underline-offset-4 hover:text-slate-900">Use another email</button>
+        </div>
+      )}
     </form>
   );
 };
@@ -338,7 +375,9 @@ const AdminPage: React.FC = () => {
     setState('ready');
   }, []);
   useEffect(() => {
-    load();
+    // localhost needs no login. /admin?login shows it there anyway, to try it out.
+    if (isLocal() && new URLSearchParams(window.location.search).has('login')) setState('login');
+    else load();
     document.body.classList.add('hide-cal-button');
     return () => document.body.classList.remove('hide-cal-button');
   }, [load]);

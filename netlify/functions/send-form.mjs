@@ -1,9 +1,8 @@
-// Sends the Contact and Apply forms by email through Resend.
-// The key lives only in Netlify (RESEND_API_KEY) and never reaches the visitor's browser.
+// Sends the website's forms by email through Resend.
+import { SITE, button, cell, cellLink, escapeHtml, hasMailKey, label, layout, row, sendMail as send, title } from '../lib/mail.mjs';
 
 // Addresses follow the Idyll Email Guide: automatic mails come from noreply, contact messages go to
 // contact (hello inbox) and applications go to careers (team inbox)
-const DEFAULT_FROM = 'Idyll Productions <noreply@idyllproductions.com>'; // the domain must be verified in Resend
 
 // field -> [label in the email, required, max length]
 const FORMS = {
@@ -30,10 +29,11 @@ const FORMS = {
     fields: {
       name: ['Name', true, 150],
       email: ['Email', true, 200],
-      link: ['Video they like', true, 500],
-      note: ['What they like about it', false, 2000],
+      link: ['Video link', true, 500],
+      title: ['Title', true, 100],
+      description: ['Description', true, 2000],
     },
-    subject: (d) => `New format request from ${d.name}`,
+    subject: (d) => `New format request: ${d.title}`,
     heading: 'New format request',
     reply: {
       subject: 'We got your format request | Idyll Productions',
@@ -68,41 +68,11 @@ const FORMS = {
   },
 };
 
-const escapeHtml = (text) =>
-  text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-// Made of tables with the styles written in place, because Gmail and Outlook ignore modern CSS.
-// The logo picture has its own dark background, so it also shows in dark mode.
-const SITE = 'https://idyllproductions.com';
-const FONT = 'font-family:Figtree,Helvetica,Arial,sans-serif;';
-
-// The same thin grid lines as on the website. Every part of an email is one or two cells of it.
-const LINE = '1px solid #dbe2ea';
-const cell = (content, { wide = true, pad = '20px 18px' } = {}) =>
-  `<td${wide ? ' colspan="2"' : ' width="50%"'} valign="top" style="border:${LINE};padding:${pad};word-break:break-word;">${content}</td>`;
-const row = (...cells) => `<tr>${cells.join('')}</tr>`;
-
-const layout = (preview, rows) => `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
-<body style="margin:0;padding:0;background:#ffffff;">
-<div style="display:none;max-height:0;overflow:hidden;">${preview}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;table-layout:fixed;border-collapse:collapse;border:${LINE};${FONT}font-size:16px;line-height:1.6;color:#111111;">
-<tr><td colspan="2" bgcolor="#111111" style="background:#111111;border:1px solid #111111;padding:24px 18px;"><a href="${SITE}" style="color:#ffffff;font-size:24px;text-decoration:none;"><img src="${SITE}/email-logo.png" width="84" alt="Idyll" style="display:block;border:0;color:#ffffff;font-size:24px;"></a></td></tr>
-${rows.join('\n')}
-</table></td></tr></table></body></html>`;
-
-const title = (text) => `<h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:500;">${text}</h1>`;
-const label = (text) => `<div style="font-size:14px;color:#64748b;">${text}</div>`;
-const button = (href, text) =>
-  `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FF8156" style="border-radius:4px;"><a href="${href}" style="display:inline-block;padding:13px 24px;font-size:16px;font-weight:500;color:#ffffff;text-decoration:none;">${text}</a></td></tr></table>`;
-const cellLink = (href, text) => `<a href="${href}" style="color:#111111;text-decoration:none;">${text} &rarr;</a>`;
-
 const filled = (form, data) => Object.entries(form.fields).filter(([key]) => data[key]).map(([key, [name]]) => [name, data[key]]);
 
 // Short answers sit two in a row, the long text gets the full width below them
 const adminHtml = (form, data) => {
-  const isLong = ([name]) => ['Message', 'Experience', 'Video they like', 'What they like about it'].includes(name);
+  const isLong = ([name]) => ['Message', 'Experience', 'Video link', 'Title', 'Description'].includes(name);
   const all = filled(form, data);
   const short = all.filter((item) => !isLong(item));
   const show = ([name, value]) => label(name) + `<div style="margin-top:2px;">${escapeHtml(value)}</div>`;
@@ -159,20 +129,10 @@ export default async (request) => {
   if (input.form === 'format' && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(data.link)) return answer(400, { ok: false, field: 'link' });
   if (input.form === 'apply' && !(Number(data.age) >= 15)) return answer(400, { ok: false, field: 'age' });
 
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
+  if (!hasMailKey()) {
     console.error('RESEND_API_KEY is not set');
     return answer(500, { ok: false });
   }
-
-  const send = async (email) => {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.FORM_FROM || DEFAULT_FROM, ...email }),
-    });
-    if (!response.ok) throw new Error(`Resend ${response.status}: ${await response.text()}`);
-  };
 
   try {
     await send({
