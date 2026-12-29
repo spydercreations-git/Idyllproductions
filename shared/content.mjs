@@ -112,6 +112,7 @@ export function cleanContent(input) {
             description: text(item.description, 600),
             credit: text(item.credit, 100),
             creditUrl: webUrl(item.creditUrl),
+            cover: image(item.cover),
             show: item.show !== false,
           };
         })

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Link2, Plus } from 'lucide-react';
+import { Check, Link2, Play, Plus } from 'lucide-react';
+import BottomSheet from '../components/BottomSheet';
 import ClickVideo from '../components/ClickVideo';
 import RequestFormat from '../components/RequestFormat';
 import InstagramReel from '../components/InstagramReel';
@@ -57,14 +58,6 @@ const Credits: React.FC<{ format: Format; className: string }> = ({ format: { cr
     </p>
   ) : null;
 
-interface CardProps {
-  format: Format;
-  playing: boolean;
-  setPlaying: (id: string | null) => void;
-  picked: boolean;
-  toggle: (id: string) => void;
-}
-
 const PickButton: React.FC<{ picked: boolean; onClick: () => void }> = ({ picked, onClick }) => (
   <button type="button" onClick={onClick} aria-pressed={picked} className={picked ? DARK : OUTLINE}>
     {picked ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -72,34 +65,58 @@ const PickButton: React.FC<{ picked: boolean; onClick: () => void }> = ({ picked
   </button>
 );
 
-const Video: React.FC<Pick<CardProps, 'format' | 'playing' | 'setPlaying'>> = ({ format, playing, setPlaying }) => isInstagram(format.video) ? <InstagramReel key={format.video} url={format.video} name={format.name} /> : (
-  <div className={`relative overflow-hidden rounded-[4px] bg-black ${format.shape === '16:9' ? 'aspect-video' : 'aspect-[9/16]'}`}>
-    <ClickVideo
-      src={format.video}
-      poster={posterFor(format.video)}
-      label={`Play ${format.name}`}
-      playing={playing}
-      onPlay={() => setPlaying(format.id)}
-      onEnd={() => setPlaying(null)}
-    />
-  </div>
-);
+/** One picture and one title. Everything else is in the sheet that opens. */
+const FormatTile: React.FC<{ format: Format; picked: boolean; onOpen: () => void }> = ({ format, picked, onOpen }) => {
+  const cover = format.cover || posterFor(format.video);
+  return (
+    <button type="button" onClick={onOpen} aria-haspopup="dialog" className="group block w-full text-left">
+      <span className="relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-[#111111]">
+        {cover ? (
+          <img src={cover} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none" />
+        ) : (
+          <span className="absolute inset-x-0 top-0 p-4 text-base text-white/70 break-words">{format.credit || 'Video on Instagram'}</span>
+        )}
+        <span className="absolute left-3 bottom-3 md:left-4 md:bottom-4 w-10 h-10 md:w-12 md:h-12 rounded-[4px] bg-white text-black flex items-center justify-center group-hover:bg-[#FF8156] group-hover:text-white transition-colors">
+          <Play className="w-5 h-5 fill-current" />
+        </span>
+        {picked && (
+          <span className="absolute right-3 top-3 h-8 px-2.5 rounded-[4px] bg-white text-black text-sm font-medium inline-flex items-center gap-1.5"><Check className="w-4 h-4" />Picked</span>
+        )}
+      </span>
+      <span className="block mt-3 text-lg md:text-xl leading-snug text-slate-900 group-hover:text-[#FF8156] transition-colors">{format.name}</span>
+    </button>
+  );
+};
 
-const FormatCard: React.FC<CardProps> = ({ format, playing, setPlaying, picked, toggle }) => (
-  <article className={format.shape === '16:9' ? 'w-full lg:w-[calc(50%-10px)]' : 'w-full min-[440px]:w-[calc(50%-10px)] md:w-[calc(33.333%-14px)] lg:w-[calc(25%-15px)]'}>
-    <Video format={format} playing={playing} setPlaying={setPlaying} />
-    <h2 className="mt-4 text-xl !tracking-tight text-slate-900">
-      <Link to={`/formats/${format.id}`} className="hover:text-[#FF8156] transition-colors">{format.name}</Link>
-    </h2>
-    <Tags tags={format.tags} />
-    {format.description && <p className="mt-3 text-base leading-relaxed text-slate-600 whitespace-pre-line">{format.description}</p>}
-    <Credits format={format} className="mt-3" />
-    <div className="mt-4 flex flex-wrap gap-2">
-      <PickButton picked={picked} onClick={() => toggle(format.id)} />
-      <CopyLink path={`/formats/${format.id}`} />
+/** Video on the left, everything about it on the right */
+const FormatDetails: React.FC<{ format: Format; category?: string; picked: boolean; toggle: () => void }> = ({ format, category, picked, toggle }) => {
+  const [playing, setPlaying] = useState(true); // the visitor just clicked the video
+  const wide = format.shape === '16:9';
+  return (
+    <div className={`h-full overflow-y-auto overscroll-contain md:overflow-hidden md:grid ${wide ? 'md:grid-cols-[1.5fr_1fr]' : 'md:grid-cols-2 lg:grid-cols-[1fr_1.2fr]'}`}>
+      <div className="md:h-full md:overflow-y-auto overscroll-contain bg-slate-50 md:border-r border-slate-200 p-4 pt-20 md:p-6 flex">
+        {isInstagram(format.video) ? (
+          <div className="w-full max-w-[380px] m-auto"><InstagramReel url={format.video} name={format.name} /></div>
+        ) : (
+          <div className={`relative m-auto overflow-hidden rounded-[4px] bg-black ${wide ? 'w-full aspect-video' : 'h-[60dvh] md:h-full aspect-[9/16] max-w-full'}`}>
+            <ClickVideo src={format.video} poster={format.cover || posterFor(format.video)} label={`Play ${format.name}`} playing={playing} onPlay={() => setPlaying(true)} onEnd={() => setPlaying(false)} />
+          </div>
+        )}
+      </div>
+      <div className="md:h-full md:overflow-y-auto overscroll-contain px-4 py-8 md:p-10 md:pr-24">
+        {category && <p className="text-base text-[#C2471A]">{category}</p>}
+        <h2 className="mt-2 text-3xl lg:text-4xl tracking-tight">{format.name}</h2>
+        <Tags tags={format.tags} />
+        {format.description && <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 whitespace-pre-line">{format.description}</p>}
+        <Credits format={format} className="mt-4" />
+        <div className="mt-8 flex flex-wrap gap-2">
+          <PickButton picked={picked} onClick={toggle} />
+          <CopyLink path={`/formats/${format.id}`} />
+        </div>
+      </div>
     </div>
-  </article>
-);
+  );
+};
 
 const TAKEDOWN_EMAIL = 'legal@idyllproductions.com';
 
@@ -139,7 +156,6 @@ const FormatsPage: React.FC = () => {
   const formats = items.filter((item) => item.show);
 
   const [category, setCategory] = useState('');
-  const [playing, setPlaying] = useState<string | null>(null);
   const [request, setRequest] = useState(0);
   const [saved, setSaved] = useState<string[]>([]);
 
@@ -159,25 +175,35 @@ const FormatsPage: React.FC = () => {
   // Leaves out picks that were deleted in the meantime
   const picks = useMemo(() => formats.filter((item) => saved.includes(item.id)), [formats, saved]);
 
-  useEffect(() => {
-    setPlaying(null);
-    window.scrollTo(0, 0);
-  }, [id, location.search]);
+  const search = new URLSearchParams(location.search);
+  const pickList = search.get('pick') ?? '';
+  useEffect(() => { window.scrollTo(0, 0); }, [pickList]);
+
+  // The open format is part of the address (/formats/its-id when shared, ?view=its-id when clicked), so "back" closes it
+  const openId = id ?? search.get('view');
+  const opened = ready ? formats.find((item) => item.id === openId) : undefined;
+  const openFormat = (format: string) => {
+    search.set('view', format);
+    navigate({ pathname: '/formats', search: `?${search}` }, { state: { opened: true } });
+  };
+  const closeFormat = () => {
+    if ((location.state as { opened?: boolean } | null)?.opened) return navigate(-1);
+    search.delete('view');
+    navigate({ pathname: '/formats', search: String(search) }, { replace: true });
+  };
 
   // The bar with the picks takes the place of the floating "Book a call" button
   const hasPicks = ready && picks.length > 0;
   useEffect(() => {
-    document.body.classList.toggle('hide-cal-button', hasPicks);
+    document.body.classList.toggle('hide-cal-button', hasPicks || Boolean(opened));
     return () => document.body.classList.remove('hide-cal-button');
-  }, [hasPicks]);
+  }, [hasPicks, opened]);
 
-  const single = id ? formats.find((item) => item.id === id) : undefined;
-  const shared = new URLSearchParams(location.search).get('pick')?.split(',').filter(Boolean) ?? [];
+  const shared = pickList.split(',').filter(Boolean);
   const sharedFormats = ready && !id ? formats.filter((item) => shared.includes(item.id)) : [];
   const isShared = sharedFormats.length > 0;
   const used = categories.filter((item) => formats.some((format) => format.category === item.id));
   const visible = isShared ? sharedFormats : formats.filter((item) => !category || item.category === category);
-  const card = (format: Format) => ({ format, playing: playing === format.id, setPlaying, picked: saved.includes(format.id), toggle });
 
   const send = () => {
     const list = picks.map((item) => `- ${item.name}: ${window.location.origin}/formats/${item.id}`).join('\n');
@@ -193,31 +219,8 @@ const FormatsPage: React.FC = () => {
             <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl tracking-tight text-center">Pick your format</h1>
             <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-5" aria-hidden="true">
               {[0, 1, 2, 3].map((n) => (
-                <div key={n} className="relative aspect-[9/16] rounded-[4px] overflow-hidden"><SkeletonFill /></div>
+                <div key={n} className="relative aspect-[4/5] rounded-[4px] overflow-hidden"><SkeletonFill /></div>
               ))}
-            </div>
-          </>
-        ) : single ? (
-          <>
-            <Link to="/formats" className="inline-flex items-center gap-2 text-base text-slate-600 hover:text-slate-900 transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-              All formats
-            </Link>
-            <div className={`mt-8 grid gap-8 md:gap-14 items-center ${single.shape === '16:9' ? 'lg:grid-cols-[1.7fr_1fr]' : 'md:grid-cols-[minmax(0,400px)_1fr]'}`}>
-              <Video format={single} playing={playing === single.id} setPlaying={setPlaying} />
-              <div>
-                {used.some((item) => item.id === single.category) && (
-                  <p className="text-base text-[#C2471A]">{used.find((item) => item.id === single.category)?.name}</p>
-                )}
-                <h1 className="mt-2 text-4xl sm:text-5xl tracking-tight">{single.name}</h1>
-                <Tags tags={single.tags} />
-                {single.description && <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 whitespace-pre-line">{single.description}</p>}
-                <Credits format={single} className="mt-4" />
-                <div className="mt-8 flex flex-wrap gap-2">
-                  <PickButton picked={saved.includes(single.id)} onClick={() => toggle(single.id)} />
-                  <CopyLink path={`/formats/${single.id}`} />
-                </div>
-              </div>
             </div>
           </>
         ) : (
@@ -228,7 +231,7 @@ const FormatsPage: React.FC = () => {
               <p className="mt-5 text-lg leading-relaxed text-slate-600">
                 {!formats.length
                   ? 'We are adding new video formats here. Until then, have a look at our work or tell us what you need.'
-                  : id
+                  : id && !opened
                   ? 'That format is not here anymore. These are the ones we have now.'
                   : isShared
                     ? 'These are the formats from the link you opened.'
@@ -256,8 +259,8 @@ const FormatsPage: React.FC = () => {
               )
             )}
 
-            <div className={formats.length ? `mt-12 md:mt-16 flex flex-wrap gap-x-5 gap-y-14 ${visible.length < 4 ? 'justify-center' : ''}` : 'mt-10'}>
-              {visible.map((format) => <FormatCard key={format.id} {...card(format)} />)}
+            <div className={`mt-12 md:mt-16 ${visible.length < 4 ? 'flex flex-wrap justify-center [&>*]:w-[calc(50%-8px)] md:[&>*]:w-[calc(25%-15px)]' : 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4'} gap-x-4 md:gap-x-5 gap-y-10`}>
+              {visible.map((format) => <FormatTile key={format.id} format={format} picked={saved.includes(format.id)} onOpen={() => openFormat(format.id)} />)}
             </div>
             {!formats.length && (
               <div className="flex flex-wrap justify-center gap-2">
@@ -270,6 +273,12 @@ const FormatsPage: React.FC = () => {
         {ready && <RequestFormat open={request} />}
         {ready && formats.length > 0 && <CreditNotice />}
       </div>
+
+      {opened && (
+        <BottomSheet key={opened.id} label={opened.name} onClose={closeFormat}>
+          <FormatDetails format={opened} category={categories.find((item) => item.id === opened.category)?.name} picked={saved.includes(opened.id)} toggle={() => toggle(opened.id)} />
+        </BottomSheet>
+      )}
 
       {hasPicks && (
         <div className="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-slate-200">

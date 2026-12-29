@@ -198,7 +198,7 @@ const FormatsEditor: React.FC<SectionProps> = ({ content, edit }) => {
   const removeCategory = (id: string) =>
     set({ categories: categories.filter((item) => item.id !== id), items: items.map((item) => (item.category === id ? { ...item, category: '' } : item)) });
   const add = () =>
-    setItems([{ id: '', name: '', category: filter === '*' ? '' : filter, video: '', shape: '9:16', tags: [], description: '', credit: '', creditUrl: '', show: true }, ...items]);
+    setItems([{ id: '', name: '', category: filter === '*' ? '' : filter, video: '', shape: '9:16', tags: [], description: '', credit: '', creditUrl: '', cover: '', show: true }, ...items]);
   const options = [{ value: '', label: 'No category' }, ...categories.map((item) => ({ value: item.id, label: item.name }))];
 
   return (
@@ -260,6 +260,10 @@ const FormatsEditor: React.FC<SectionProps> = ({ content, edit }) => {
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 <TextField label="Credits" max={100} placeholder="Name of the client or creator" value={item.credit ?? ''} onChange={(credit) => change({ credit })} hint="Shows as “Credits: …” under the format. Leave it empty to hide it." />
                 <TextField label="Credits link (optional)" max={500} placeholder="https://" value={item.creditUrl ?? ''} onChange={(creditUrl) => change({ creditUrl })} hint="Opens when someone clicks the credits." />
+              </div>
+              <div className="mt-4">
+                <ImageField big label="Cover picture" value={item.cover ?? ''} onChange={(cover) => change({ cover })} />
+                <p className="mt-1.5 text-sm text-slate-500">The picture in the grid. Bunny videos already have one, Instagram videos need one from you.</p>
               </div>
             </Row>
           );

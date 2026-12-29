@@ -203,31 +203,31 @@ export const VideoField: React.FC<{ value: string; shape: Shape; onChange: (vide
 };
 
 /** Makes pictures small before they are sent, so the site stays fast */
-const shrink = async (file: File): Promise<Blob> => {
+const shrink = async (file: File, max: number): Promise<Blob> => {
   const url = URL.createObjectURL(file);
   try {
     const picture = new Image();
     picture.src = url;
     await picture.decode();
-    const scale = Math.min(1, 480 / Math.max(picture.naturalWidth || 480, picture.naturalHeight || 480));
+    const scale = Math.min(1, max / Math.max(picture.naturalWidth || 480, picture.naturalHeight || 480));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round((picture.naturalWidth || 480) * scale));
     canvas.height = Math.max(1, Math.round((picture.naturalHeight || 480) * scale));
     canvas.getContext('2d')!.drawImage(picture, 0, 0, canvas.width, canvas.height);
-    return await new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no picture'))), 'image/png'));
+    return await new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no picture'))), max > 480 ? 'image/jpeg' : 'image/png', 0.85));
   } finally {
     URL.revokeObjectURL(url);
   }
 };
 
-export const ImageField: React.FC<{ label: string; value: string; round?: boolean; onChange: (value: string) => void }> = ({ label, value, round, onChange }) => {
+export const ImageField: React.FC<{ label: string; value: string; round?: boolean; big?: boolean; onChange: (value: string) => void }> = ({ label, value, round, big, onChange }) => {
   const id = useId();
   const [state, setState] = useState<'' | 'busy' | 'failed'>('');
   const upload = async (file?: File) => {
     if (!file) return;
     setState('busy');
     try {
-      const response = await fetch('/api/media', { method: 'POST', body: await shrink(file) });
+      const response = await fetch('/api/media', { method: 'POST', body: await shrink(file, big ? 1100 : 480) });
       const result = await response.json();
       if (!result.ok) throw new Error();
       onChange(result.url);
