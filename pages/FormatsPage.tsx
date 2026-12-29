@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Link2, Plus } from 'lucide-react';
 import ClickVideo from '../components/ClickVideo';
+import RequestFormat from '../components/RequestFormat';
 import InstagramReel from '../components/InstagramReel';
 import { SkeletonFill } from '../components/Skeleton';
 import { isInstagram, posterFor, type Format } from '../shared/content.mjs';
@@ -122,6 +123,7 @@ const FormatsPage: React.FC = () => {
 
   const [category, setCategory] = useState('');
   const [playing, setPlaying] = useState<string | null>(null);
+  const [request, setRequest] = useState(0);
   const [saved, setSaved] = useState<string[]>([]);
 
   // Picks survive opening another page. Some browsers block this storage, then they simply last until the tab closes.
@@ -214,6 +216,10 @@ const FormatsPage: React.FC = () => {
                     ? 'These are the formats from the link you opened.'
                     : 'Watch the styles, pick the ones you like and send them to us. Some of these videos are examples and were not edited by us.'}
               </p>
+              <button type="button" onClick={() => setRequest((n) => n + 1)} className={`${formats.length ? ORANGE : OUTLINE} mt-7`}>
+                <Plus className="w-4 h-4" />
+                Request a new format
+              </button>
             </div>
 
             {isShared ? (
@@ -243,6 +249,7 @@ const FormatsPage: React.FC = () => {
             )}
           </>
         )}
+        {ready && <RequestFormat open={request} />}
         {ready && formats.length > 0 && <CreditNotice />}
       </div>
 

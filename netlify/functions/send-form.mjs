@@ -25,6 +25,23 @@ const FORMS = {
       link: { label: 'See our work', href: 'https://idyllproductions.com/work' },
     },
   },
+  format: {
+    to: 'contact@idyllproductions.com',
+    fields: {
+      name: ['Name', true, 150],
+      email: ['Email', true, 200],
+      link: ['Video they like', true, 500],
+      note: ['What they like about it', false, 2000],
+    },
+    subject: (d) => `New format request from ${d.name}`,
+    heading: 'New format request',
+    reply: {
+      subject: 'We got your format request | Idyll Productions',
+      title: 'We got your format request',
+      lines: ['Thank you for sending us a video you like. Our team will watch it and get back to you soon.', 'Want to add more examples? Just reply to this email.'],
+      link: { label: 'See our formats', href: 'https://idyllproductions.com/formats' },
+    },
+  },
   apply: {
     to: 'careers@idyllproductions.com',
     fields: {
@@ -85,7 +102,7 @@ const filled = (form, data) => Object.entries(form.fields).filter(([key]) => dat
 
 // Short answers sit two in a row, the long text gets the full width below them
 const adminHtml = (form, data) => {
-  const isLong = ([name]) => name === 'Message' || name === 'Experience';
+  const isLong = ([name]) => ['Message', 'Experience', 'Video they like', 'What they like about it'].includes(name);
   const all = filled(form, data);
   const short = all.filter((item) => !isLong(item));
   const show = ([name, value]) => label(name) + `<div style="margin-top:2px;">${escapeHtml(value)}</div>`;
@@ -139,6 +156,7 @@ export default async (request) => {
     data[key] = value;
   }
   if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(data.email)) return answer(400, { ok: false, field: 'email' });
+  if (input.form === 'format' && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(data.link)) return answer(400, { ok: false, field: 'link' });
   if (input.form === 'apply' && !(Number(data.age) >= 15)) return answer(400, { ok: false, field: 'age' });
 
   const key = process.env.RESEND_API_KEY;

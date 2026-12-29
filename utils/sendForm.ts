@@ -1,5 +1,5 @@
 /** Sends a form through our private function. True only when the email really went out. */
-export async function sendForm(form: 'contact' | 'apply', data: object): Promise<boolean> {
+export async function sendForm(form: 'contact' | 'apply' | 'format', data: object): Promise<boolean> {
   try {
     const response = await fetch('/api/send-form', {
       method: 'POST',
