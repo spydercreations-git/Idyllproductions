@@ -45,6 +45,18 @@ const Tags: React.FC<{ tags: string[] }> = ({ tags }) =>
     </ul>
   ) : null;
 
+const Credits: React.FC<{ format: Format; className: string }> = ({ format: { credit, creditUrl }, className }) =>
+  credit ? (
+    <p className={`text-base text-slate-500 break-words ${className}`}>
+      Credits:{' '}
+      {creditUrl ? (
+        <a href={creditUrl} target="_blank" rel="noopener noreferrer" className="text-slate-900 underline underline-offset-4 hover:text-[#FF8156] transition-colors">{credit}</a>
+      ) : (
+        <span className="text-slate-900">{credit}</span>
+      )}
+    </p>
+  ) : null;
+
 interface CardProps {
   format: Format;
   playing: boolean;
@@ -81,6 +93,7 @@ const FormatCard: React.FC<CardProps> = ({ format, playing, setPlaying, picked, 
     </h2>
     <Tags tags={format.tags} />
     {format.description && <p className="mt-3 text-base leading-relaxed text-slate-600 whitespace-pre-line">{format.description}</p>}
+    <Credits format={format} className="mt-3" />
     <div className="mt-4 flex flex-wrap gap-2">
       <PickButton picked={picked} onClick={() => toggle(format.id)} />
       <CopyLink path={`/formats/${format.id}`} />
@@ -195,6 +208,7 @@ const FormatsPage: React.FC = () => {
                 <h1 className="mt-2 text-4xl sm:text-5xl tracking-tight">{single.name}</h1>
                 <Tags tags={single.tags} />
                 {single.description && <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 whitespace-pre-line">{single.description}</p>}
+                <Credits format={single} className="mt-4" />
                 <div className="mt-8 flex flex-wrap gap-2">
                   <PickButton picked={saved.includes(single.id)} onClick={() => toggle(single.id)} />
                   <CopyLink path={`/formats/${single.id}`} />

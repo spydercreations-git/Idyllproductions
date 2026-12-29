@@ -198,7 +198,7 @@ const FormatsEditor: React.FC<SectionProps> = ({ content, edit }) => {
   const removeCategory = (id: string) =>
     set({ categories: categories.filter((item) => item.id !== id), items: items.map((item) => (item.category === id ? { ...item, category: '' } : item)) });
   const add = () =>
-    setItems([{ id: '', name: '', category: filter === '*' ? '' : filter, video: '', shape: '9:16', tags: [], description: '', show: true }, ...items]);
+    setItems([{ id: '', name: '', category: filter === '*' ? '' : filter, video: '', shape: '9:16', tags: [], description: '', credit: '', creditUrl: '', show: true }, ...items]);
   const options = [{ value: '', label: 'No category' }, ...categories.map((item) => ({ value: item.id, label: item.name }))];
 
   return (
@@ -257,6 +257,10 @@ const FormatsEditor: React.FC<SectionProps> = ({ content, edit }) => {
                 <TextField label="Description" long max={600} value={item.description} onChange={(description) => change({ description })} />
                 <TagField tags={item.tags} onChange={(tags) => change({ tags })} />
               </div>
+              <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                <TextField label="Credits" max={100} placeholder="Name of the client or creator" value={item.credit ?? ''} onChange={(credit) => change({ credit })} hint="Shows as “Credits: …” under the format. Leave it empty to hide it." />
+                <TextField label="Credits link (optional)" max={500} placeholder="https://" value={item.creditUrl ?? ''} onChange={(creditUrl) => change({ creditUrl })} hint="Opens when someone clicks the credits." />
+              </div>
             </Row>
           );
         })}
@@ -274,6 +278,8 @@ const problemsIn = (content: SiteContent): string[] => {
   count((content.videos ?? []).filter((item) => !toVideoUrl(item.video) || !item.name.trim()).length, 'A client video needs a link and a name', 'client videos need a link and a name');
   count((content.quotes ?? []).filter((item) => !item.text.trim() || !item.name.trim()).length, 'A client quote needs a text and a name', 'client quotes need a text and a name');
   count((content.formats?.items ?? []).filter((item) => !toFormatVideo(item.video) || !item.name.trim()).length, 'A format needs a link and a name', 'formats need a link and a name');
+  count((content.formats?.items ?? []).filter((item) => item.creditUrl?.trim() && !/^https:\/\/[^\s]+\.[^\s]+$/i.test(item.creditUrl.trim())).length, 'A credits link must start with https://', 'credits links must start with https://');
+  count((content.formats?.items ?? []).filter((item) => item.creditUrl?.trim() && !item.credit?.trim()).length, 'A credits link needs a name in Credits', 'credits links need a name in Credits');
   count((content.formats?.categories ?? []).filter((item) => !item.name.trim()).length, 'A category needs a name', 'categories need a name');
   return problems;
 };

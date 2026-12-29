@@ -110,6 +110,8 @@ export function cleanContent(input) {
             shape: shape(item.shape),
             tags: [...new Set(list(item.tags, 12, (tag) => text(tag, 30)))],
             description: text(item.description, 600),
+            credit: text(item.credit, 100),
+            creditUrl: webUrl(item.creditUrl),
             show: item.show !== false,
           };
         })

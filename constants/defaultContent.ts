@@ -83,6 +83,8 @@ export const DEFAULT_FORMATS: Formats = {
       shape: '9:16',
       tags: ['Talking head', 'B roll', 'Screenshots'],
       description: 'A strong moment from a talk or podcast, with old photos and screenshots cut in as they are mentioned. Good for founder stories.',
+      credit: 'a16z',
+      creditUrl: 'https://www.instagram.com/a16z/',
       show: true,
     },
   ],
