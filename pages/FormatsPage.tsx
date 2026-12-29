@@ -205,7 +205,9 @@ const FormatsPage: React.FC = () => {
               <InProgress />
               <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl tracking-tight">{isShared ? 'Picked formats' : 'Pick your format'}</h1>
               <p className="mt-5 text-lg leading-relaxed text-slate-600">
-                {id
+                {!formats.length
+                  ? 'We are adding new video formats here. Until then, have a look at our work or tell us what you need.'
+                  : id
                   ? 'That format is not here anymore. These are the ones we have now.'
                   : isShared
                     ? 'These are the formats from the link you opened.'
@@ -229,13 +231,18 @@ const FormatsPage: React.FC = () => {
               )
             )}
 
-            <div className="mt-12 md:mt-16 flex flex-wrap gap-x-5 gap-y-14">
+            <div className={formats.length ? 'mt-12 md:mt-16 flex flex-wrap gap-x-5 gap-y-14' : 'mt-10'}>
               {visible.map((format) => <FormatCard key={format.id} {...card(format)} />)}
             </div>
-            {!visible.length && <p className="text-center text-lg text-slate-600">There are no formats here yet.</p>}
+            {!formats.length && (
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link to="/work" className={ORANGE}>See our work</Link>
+                <Link to="/contact" className={OUTLINE}>Contact us</Link>
+              </div>
+            )}
           </>
         )}
-        <CreditNotice />
+        {ready && formats.length > 0 && <CreditNotice />}
       </div>
 
       {hasPicks && (
